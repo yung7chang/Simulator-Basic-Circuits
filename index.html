@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>日常生活基本電路互動模擬器｜國中理化・生活科技</title>
+<style>
+  :root {
+    --bg: #eef5fc;
+    --surface: #ffffff;
+    --surface-soft: #f6faff;
+    --border: #cfe0f2;
+    --primary: #0369a1;
+    --primary-light: #e0f2fe;
+    --primary-dark: #0c4a6e;
+    --accent: #0284c7;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 60%, #0284c7 100%);
+    color: #fff;
+    padding: 16px 24px;
+    box-shadow: 0 3px 12px rgba(12, 74, 110, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .header-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    border: 1px solid rgba(255,255,255,0.28);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  .brand p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #bae6fd;
+  }
+
+  .global-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+  }
+
+  .toggle-pill:hover {
+    background: rgba(255,255,255,0.28);
+  }
+
+  .toggle-pill.active {
+    background: #fef08a;
+    color: #0c4a6e;
+    border-color: #fde047;
+  }
+
+  .dot-ind {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Navigation Tabs */
+  .nav-wrap {
+    max-width: 1220px;
+    margin: 18px auto 0;
+    padding: 0 18px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--surface);
+    padding: 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .tab-btn {
+    flex: 1 1 160px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .tab-btn:hover {
+    background: var(--surface-soft);
+    color: var(--primary);
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(3, 105, 161, 0.28);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1220px;
+    margin: 18px auto 40px;
+    padding: 0 18px;
+  }
+
+  .module {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .module.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Layout Grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .grid-equal {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 920px) {
+    .grid-2, .grid-equal {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    margin: 0 0 12px 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+  .badge-green { background: var(--success-bg); color: var(--success); border: 1px solid #a7f3d0; }
+  .badge-red { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+  .badge-amber { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
+
+  /* SVG Stage */
+  .stage-box {
+    background: radial-gradient(circle at 50% 40%, #ffffff 0%, #f1f7fd 100%);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .stage-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .clickable-comp {
+    cursor: pointer;
+    transition: filter 0.15s ease;
+  }
+
+  .clickable-comp:hover {
+    filter: drop-shadow(0 0 6px rgba(2, 132, 199, 0.55));
+  }
+
+  /* Control Bars & Buttons */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover {
+    background: var(--primary-light);
+    border-color: var(--accent);
+    color: var(--primary-dark);
+  }
+
+  .btn.active, .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    color: #fff;
+  }
+
+  .btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+  }
+
+  .btn-danger:hover, .btn-danger.active {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+  }
+
+  .btn-success {
+    background: #d1fae5;
+    color: #065f46;
+    border-color: #6ee7b7;
+  }
+
+  .btn-success:hover, .btn-success.active {
+    background: #059669;
+    color: #fff;
+    border-color: #059669;
+  }
+
+  /* Info Boxes */
+  .status-banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.93rem;
+    font-weight: 600;
+    border-left: 5px solid var(--primary);
+    background: var(--primary-light);
+    color: var(--primary-dark);
+  }
+
+  .status-banner.ok {
+    background: var(--success-bg);
+    border-left-color: var(--success);
+    color: #065f46;
+  }
+
+  .status-banner.warn {
+    background: var(--warning-bg);
+    border-left-color: var(--warning);
+    color: #92400e;
+  }
+
+  .status-banner.danger {
+    background: var(--danger-bg);
+    border-left-color: var(--danger);
+    color: #991b1b;
+  }
+
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .comp-pill-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .comp-pill {
+    padding: 8px 6px;
+    text-align: center;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: inherit;
+  }
+
+  .comp-pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .detail-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .detail-box h3 {
+    margin: 0 0 6px;
+    color: var(--primary-dark);
+    font-size: 1.05rem;
+  }
+
+  .analogy-tag {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin: 6px 0;
+  }
+
+  /* Sliders & Metrics */
+  .slider-group {
+    margin: 12px 0;
+    padding: 12px 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-size: 0.94rem;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+    height: 8px;
+  }
+
+  .meter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .meter-card {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    border: 2px solid #334155;
+  }
+
+  .meter-label {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+
+  .meter-val {
+    font-size: 1.35rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  .c-volt { color: #facc15; }
+  .c-amp { color: #38bdf8; }
+  .c-ohm { color: #fb923c; }
+
+  /* Ohm Pyramid */
+  .pyramid-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .formula-display {
+    background: #0c4a6e;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-align: center;
+    width: 100%;
+    letter-spacing: 0.5px;
+  }
+
+  /* Comparison Table */
+  table.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin-top: 12px;
+  }
+
+  table.compare-table th, table.compare-table td {
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    text-align: left;
+  }
+
+  table.compare-table th {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 800;
+  }
+
+  table.compare-table tr:nth-child(even) td {
+    background: #f8fbff;
+  }
+
+  /* Sub-tabs for Components */
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .sub-tab {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: inherit;
+    transition: all 0.16s ease;
+  }
+
+  .sub-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+  }
+
+  .comp-panel { display: none; }
+  .comp-panel.active { display: block; }
+
+  /* Quiz */
+  .quiz-box {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .quiz-progress {
+    height: 10px;
+    background: #dbeafe;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .quiz-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #0284c7, #10b981);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .quiz-q {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 16px;
+  }
+
+  .quiz-opts {
+    display: grid;
+    gap: 10px;
+  }
+
+  .quiz-opt {
+    text-align: left;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--surface-soft);
+    font-size: 0.98rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    color: var(--text);
+  }
+
+  .quiz-opt:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--primary-light);
+  }
+
+  .quiz-opt.correct {
+    border-color: #10b981;
+    background: #ecfdf5;
+    color: #065f46;
+  }
+
+  .quiz-opt.wrong {
+    border-color: #ef4444;
+    background: #fef2f2;
+    color: #991b1b;
+  }
+
+  .quiz-explain {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    display: none;
+  }
+
+  .symbol-overlay {
+    display: none;
+  }
+
+  body.show-symbols .symbol-overlay {
+    display: block;
+  }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+
+  .cap-bar-bg {
+    height: 18px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+    border: 1px solid #cbd5e1;
+  }
+
+  .cap-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #0284c7, #2563eb);
+    transition: width 0.08s linear;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    background: #ffffff;
+  }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute; width:0; height:0; overflow:hidden;">
+  <defs>
+    <linearGradient id="batGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="40%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="batBlack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="45%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <radialGradient id="bulbGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#facc15" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metalGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>日常生活基本電路互動模擬器</h1>
+        <p>國中理化・生活科技專用｜離線單檔完整互動版</p>
+      </div>
+    </div>
+    <div class="global-controls">
+      <button id="btnFlowMode" class="toggle-pill" title="切換傳統電流與真實電子流方向">
+        <span id="flowDot" class="dot-ind" style="background:#facc15;"></span>
+        <span id="flowText">目前顯示：傳統電流 (+ → −)</span>
+      </button>
+      <button id="btnSymbolMode" class="toggle-pill" title="顯示或隱藏課本標準電路符號">
+        📐 課本電路符號對照：關
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="mod1">🔌 1. 基本電路與通斷</button>
+    <button class="tab-btn" data-tab="mod2">💧 2. 電壓・電流・電阻</button>
+    <button class="tab-btn" data-tab="mod3">💡 3. 串聯 vs 並聯</button>
+    <button class="tab-btn" data-tab="mod4">🧩 4. 常見電子元件</button>
+    <button class="tab-btn" data-tab="mod5">🏆 5. 國三生活小挑戰</button>
+  </nav>
+</div>
+
+<main>
+  <!-- ===================== 模組 1：基本電路與通路／斷路 ===================== -->
+  <section id="mod1" class="module active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>基本電路互動實驗台（點擊畫面上任一元件看說明）</span>
+          <span id="m1StateBadge" class="badge badge-green">通路・發亮中</span>
+        </div>
+
+        <div class="stage-box">
+          <svg id="svgMod1" viewBox="0 0 640 380">
+            
+
+            <!-- 背景淡格線 -->
+            <g stroke="#e2eef8" stroke-width="1">
+              <line x1="0" y1="95" x2="640" y2="95"/><line x1="0" y1="190" x2="640" y2="190"/><line x1="0" y1="285" x2="640" y2="285"/>
+              <line x1="160" y1="0" x2="160" y2="380"/><line x1="320" y1="0" x2="320" y2="380"/><line x1="480" y1="0" x2="480" y2="380"/>
+            </g>
+
+            <!-- 主迴路導線 -->
+            <g id="m1WireGroup" class="clickable-comp" onclick="selectM1Comp('wire')">
+              <!-- 左側紅線（電池正極往上到燈泡左端） -->
+              <path d="M 110 155 L 110 75 L 280 75" fill="none" stroke="#dc2626" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 右側藍/黑線（燈泡右端往右往下） -->
+              <path id="m1RightWireTop" d="M 360 75 L 530 75 L 530 165" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="m1RightWireBot" d="M 530 205 L 530 305 L 385 305" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 未斷裂時的補齊線段 -->
+              <line id="m1WireBridge" x1="530" y1="165" x2="530" y2="205" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+              <!-- 斷裂提示 -->
+              <g id="m1BreakIcon" style="display:none;">
+                <line x1="518" y1="165" x2="542" y2="173" stroke="#ef4444" stroke-width="3"/>
+                <line x1="518" y1="205" x2="542" y2="197" stroke="#ef4444" stroke-width="3"/>
+                <text x="548" y="190" fill="#dc2626" font-size="14" font-weight="800">⚡ 導線斷裂！</text>
+              </g>
+              <!-- 底部回電池負極 -->
+              <path d="M 275 305 L 110 305 L 110 245" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- 短路跨接導線（預設隱藏） -->
+            <g id="m1ShortWire" style="display:none;">
+              <path d="M 110 130 L 220 130 L 220 305" fill="none" stroke="#ea580c" stroke-width="8" stroke-dasharray="10 4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="132" y="102" width="144" height="24" rx="6" fill="#dc2626"/>
+              <text x="204" y="119" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">⚠️ 短路捷徑（無電阻）</text>
+            </g>
+
+            <!-- 電流粒子層 -->
+            <g id="m1Particles"></g>
+
+            <!-- 電源：擬真 AA 乾電池（直立，上正下負） -->
+            <g id="m1Battery" class="clickable-comp" onclick="selectM1Comp('battery')" transform="translate(82, 145)">
+              <!-- 短路發燙光暈 -->
+              <ellipse id="m1HeatGlow" cx="28" cy="52" rx="46" ry="62" fill="#ef4444" opacity="0" />
+              <!-- 正極金屬凸點 -->
+              <rect x="18" y="0" width="20" height="10" rx="2" fill="url(#metalGrad)" stroke="#475569"/>
+              <!-- 金色上段 -->
+              <rect x="4" y="10" width="48" height="34" rx="4" fill="url(#batGold)" stroke="#78350f" stroke-width="1.5"/>
+              <!-- 黑色下段 -->
+              <rect x="4" y="42" width="48" height="58" rx="4" fill="url(#batBlack)" stroke="#0f172a" stroke-width="1.5"/>
+              <!-- 正負極字樣 -->
+              <text x="28" y="33" text-anchor="middle" fill="#1e293b" font-size="19" font-weight="900">+</text>
+              <text x="28" y="69" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">1.5V AA</text>
+              <text x="28" y="90" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="900">−</text>
+              <!-- 冒煙特效（短路時顯示） -->
+              <g id="m1Smoke" style="display:none;">
+                <circle cx="0" cy="18" r="10" fill="#94a3b8" opacity="0.65"/>
+                <circle cx="-12" cy="4" r="13" fill="#cbd5e1" opacity="0.55"/>
+                <circle cx="56" cy="14" r="11" fill="#94a3b8" opacity="0.6"/>
+                <text x="28" y="-12" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="900">🔥 電池過熱發燙！</text>
+              </g>
+              <!-- 標籤 -->
+              <rect x="-46" y="40" width="42" height="22" rx="6" fill="#0369a1"/>
+              <text x="-25" y="55" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">電源</text>
+              <!-- 課本符號疊加 -->
+              <g class="symbol-overlay" transform="translate(62, 22)">
+                <rect x="0" y="0" width="54" height="54" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                <line x1="12" y1="22" x2="42" y2="22" stroke="#0f172a" stroke-width="3"/>
+                <line x1="19" y1="32" x2="35" y2="32" stroke="#0f172a" stroke-width="5"/>
+                <text x="44" y="18" fill="#dc2626" font-size="12" font-weight="800">+</text>
+                <text x="27" y="49" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="700">電源符號</text>
+              </g>
+            </g>
+
+            <!-- 電器：擬真鎢絲小燈泡 -->
+            <g id="m1Bulb" class="clickable-comp" onclick="selectM1Comp('bulb')" transform="translate(275, 22)">
+              <!-- 發光光暈 -->
+              <circle id="m1BulbGlow" cx="45" cy="42" r="56" fill="url(#bulbGlow)" opacity="1"/>
+              <!-- 燈座底板 -->
+              <rect x="10" y="70" width="70" height="16" rx="4" fill="#334155"/>
+              <circle cx="10" cy="53" r="6" fill="#f59e0b" stroke="#78350f"/>
+              <circle cx="80" cy="53" r="6" fill="#f59e0b" stroke="#78350f"/>
+              <!-- 螺紋金屬底座 -->
+              <rect x="30" y="54" width="30" height="18" rx="3" fill="url(#metalGrad)" stroke="#475569"/>
+              <line x1="30" y1="60" x2="60" y2="60" stroke="#475569" stroke-width="1.5"/>
+              <line x1="30" y1="66" x2="60" y2="66" stroke="#475569" stroke-width="1.5"/>
+              <!-- 玻璃球體 -->
+              <circle id="m1BulbGlass" cx="45" cy="34" r="24" fill="#fef9c3" fill-opacity="0.88" stroke="#94a3b8" stroke-width="2"/>
+              <!-- 鎢絲支架與發亮鎢絲 -->
+              <path d="M 38 54 L 38 36 L 42 30 L 45 36 L 48 30 L 52 36 L 52 54" fill="none" id="m1Filament" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+              <!-- 標籤 -->
+              <rect x="15" y="-16" width="60" height="22" rx="6" fill="#0369a1"/>
+              <text x="45" y="-1" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">電器(燈泡)</text>
+              <!-- 課本符號疊加 -->
+              <g class="symbol-overlay" transform="translate(94, 16)">
+                <rect x="0" y="0" width="54" height="54" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                <circle cx="27" cy="23" r="13" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+                <line x1="18" y1="14" x2="36" y2="32" stroke="#0f172a" stroke-width="2.5"/>
+                <line x1="36" y1="14" x2="18" y2="32" stroke="#0f172a" stroke-width="2.5"/>
+                <text x="27" y="49" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="700">燈泡符號</text>
+              </g>
+            </g>
+
+            <!-- 開關：擬真閘刀開關（可點擊開合） -->
+            <g id="m1Switch" class="clickable-comp" onclick="toggleM1Switch()" transform="translate(270, 275)">
+              <!-- 絕緣底座 -->
+              <rect x="0" y="20" width="120" height="26" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+              <!-- 左右銅接點 -->
+              <circle cx="15" cy="30" r="8" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+              <circle cx="105" cy="30" r="8" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+              <!-- 可動銅刀臂與絕緣握把 -->
+              <g id="m1SwitchArm" style="transform-origin: 15px 30px; transition: transform 0.22s ease;">
+                <line x1="15" y1="30" x2="105" y2="30" stroke="#b45309" stroke-width="7" stroke-linecap="round"/>
+                <rect x="92" y="18" width="26" height="14" rx="5" fill="#dc2626" stroke="#7f1d1d"/>
+              </g>
+              <text x="60" y="64" text-anchor="middle" fill="#0369a1" font-size="13" font-weight="800">👆 點擊開關切換通斷</text>
+              <!-- 課本符號疊加 -->
+              <g class="symbol-overlay" transform="translate(132, 0)">
+                <rect x="0" y="0" width="60" height="54" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                <circle cx="14" cy="27" r="3.5" fill="#0f172a"/>
+                <circle cx="46" cy="27" r="3.5" fill="#0f172a"/>
+                <line x1="14" y1="27" x2="43" y2="14" stroke="#0f172a" stroke-width="2.5"/>
+                <text x="30" y="49" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="700">開關符號</text>
+              </g>
+            </g>
+
+            <!-- 導線標籤 -->
+            <g class="clickable-comp" onclick="selectM1Comp('wire')">
+              <rect x="542" y="110" width="54" height="22" rx="6" fill="#0369a1"/>
+              <text x="569" y="125" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">導線</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnM1Closed" class="btn btn-success active" onclick="setM1Mode('closed')">✅ 接通開關（通路）</button>
+          <button id="btnM1Open" class="btn" onclick="setM1Mode('open')">⭕ 打開開關（斷路）</button>
+          <button id="btnM1Broken" class="btn" onclick="setM1Mode('broken')">✂️ 模擬導線斷裂</button>
+          <button id="btnM1Short" class="btn btn-danger" onclick="setM1Mode('short')">🔥 模擬危險短路</button>
+        </div>
+
+        <div id="m1StatusBanner" class="status-banner ok">
+          <strong>通路 (Closed Circuit)：</strong>開關接通，形成完整封閉迴路！電流從電源出發、流經燈泡做功發光再回到電源，燈泡正常發亮。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>基本電路四大組成元件</span>
+          <span class="badge badge-blue">生活比喻記憶法</span>
+        </div>
+
+        <div class="comp-pill-bar">
+          <button class="comp-pill active" data-m1="battery" onclick="selectM1Comp('battery')">🔋 電源</button>
+          <button class="comp-pill" data-m1="wire" onclick="selectM1Comp('wire')">〰️ 導線</button>
+          <button class="comp-pill" data-m1="bulb" onclick="selectM1Comp('bulb')">💡 電器</button>
+          <button class="comp-pill" data-m1="switch" onclick="selectM1Comp('switch')">🔘 開關</button>
+        </div>
+
+        <div id="m1DetailBox" class="detail-box">
+          <!-- JS 動態填入 -->
+        </div>
+
+        <div class="detail-box" style="margin-top:14px; background:#fffbeb; border-color:#fde68a;">
+          <h3 style="color:#92400e;">📌 通路、斷路、短路 一秒區分</h3>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:0.9rem;">
+            <li><strong>通路：</strong>路線完整接通、電流流經電器 → <strong>電器正常工作</strong>。</li>
+            <li><strong>斷路：</strong>開關打開、電線斷掉或燈絲燒斷 → <strong>沒有電流、電器不亮</strong>。</li>
+            <li><strong>短路：</strong>電流走「沒有電阻的捷徑」直接回電池 → <strong>燈泡不亮，電流暴衝造成電池與電線發燙起火！</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 模組 2：電壓・電流・電阻 ===================== -->
+  <section id="mod2" class="module">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>水流比喻 ✕ 真實電路即時連動</span>
+          <span class="badge badge-blue">歐姆定律 V = I × R</span>
+        </div>
+
+        <!-- 上半：水流比喻 -->
+        <div class="stage-box" style="margin-bottom:12px;">
+          <svg id="svgWater" viewBox="0 0 640 185">
+            <rect x="0" y="0" width="640" height="185" fill="#f0f9ff"/>
+            <text x="14" y="22" fill="#0369a1" font-size="13" font-weight="800">💧 生活想像：水塔高度 = 電壓(V)｜水管寬度阻礙 = 電阻(R)｜水流快慢 = 電流(I)</text>
+
+            <!-- 水塔支柱 -->
+            <rect x="46" y="138" width="84" height="36" fill="#94a3b8" rx="4"/>
+            <text x="88" y="161" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">水塔（電池）</text>
+
+            <!-- 水塔箱體 -->
+            <rect x="46" y="34" width="84" height="106" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+            <!-- 動態水位 -->
+            <rect id="waterLevelRect" x="49" y="84" width="78" height="53" fill="#38bdf8" opacity="0.85"/>
+            <text id="waterVoltLabel" x="88" y="75" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="800">水壓 3.0V</text>
+
+            <!-- 水管本體 -->
+            <rect x="130" y="102" width="380" height="34" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+            <!-- 水管內「電阻狹窄處」動態縮放 -->
+            <rect id="pipePinchTop" x="275" y="103" width="90" height="8" fill="#fb923c" rx="3"/>
+            <rect id="pipePinchBot" x="275" y="127" width="90" height="8" fill="#fb923c" rx="3"/>
+            <text x="320" y="94" text-anchor="middle" fill="#c2410c" font-size="12" font-weight="800">阻礙石塊／窄管 = 電阻 (R)</text>
+
+            <!-- 水流粒子 -->
+            <g id="waterParticles"></g>
+
+            <!-- 出口水車 -->
+            <g transform="translate(545, 119)">
+              <circle cx="0" cy="0" r="28" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+              <g id="waterWheel">
+                <line x1="-22" y1="0" x2="22" y2="0" stroke="#0369a1" stroke-width="4" stroke-linecap="round"/>
+                <line x1="0" y1="-22" x2="0" y2="22" stroke="#0369a1" stroke-width="4" stroke-linecap="round"/>
+                <line x1="-16" y1="-16" x2="16" y2="16" stroke="#0369a1" stroke-width="3" stroke-linecap="round"/>
+                <line x1="-16" y1="16" x2="16" y2="-16" stroke="#0369a1" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="0" cy="0" r="6" fill="#0c4a6e"/>
+              </g>
+              <text x="0" y="45" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="800">水車轉速 = 電流</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 下半：真實電路與色環電阻 -->
+        <div class="stage-box">
+          <svg id="svgMod2" viewBox="0 0 640 230">
+            <!-- 迴路導線 -->
+            <path d="M 75 115 L 75 45 L 555 45 L 555 185 L 75 185 L 75 135" fill="none" stroke="#1e293b" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M 75 115 L 75 45 L 250 45" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
+
+            <!-- 電流粒子 -->
+            <g id="m2Particles"></g>
+
+            <!-- 動態電池組（左方） -->
+            <g id="m2BatteryGroup" transform="translate(48, 70)"></g>
+
+            <!-- 動態色環電阻（上方中央） -->
+            <g transform="translate(240, 22)">
+              <line x1="0" y1="23" x2="160" y2="23" stroke="#94a3b8" stroke-width="5"/>
+              <rect x="30" y="7" width="100" height="32" rx="12" fill="#e7cfa0" stroke="#92400e" stroke-width="2"/>
+              <rect id="m2Band1" x="46" y="8" width="10" height="30" fill="#ea580c"/>
+              <rect id="m2Band2" x="64" y="8" width="10" height="30" fill="#0f172a"/>
+              <rect id="m2Band3" x="82" y="8" width="10" height="30" fill="#0f172a"/>
+              <rect id="m2Band4" x="108" y="8" width="8" height="30" fill="#eab308"/>
+              <text id="m2ResText" x="80" y="57" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="800">電阻 R = 30 Ω</text>
+              <g class="symbol-overlay" transform="translate(36, 64)">
+                <rect x="0" y="0" width="88" height="28" rx="6" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+                <polyline points="8,14 20,14 25,6 35,22 45,6 55,22 65,6 70,14 80,14" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+              </g>
+            </g>
+
+            <!-- 指示燈泡（右側） -->
+            <g transform="translate(510, 72)">
+              <circle id="m2BulbGlow" cx="45" cy="40" r="46" fill="url(#bulbGlow)" opacity="0.6"/>
+              <rect x="32" y="54" width="26" height="14" rx="2" fill="url(#metalGrad)" stroke="#475569"/>
+              <circle id="m2BulbGlass" cx="45" cy="36" r="20" fill="#fef9c3" stroke="#94a3b8" stroke-width="2"/>
+              <path id="m2Filament" d="M 39 54 L 39 38 L 43 32 L 47 38 L 51 32 L 51 54" fill="none" stroke="#ea580c" stroke-width="2.4"/>
+              <text x="45" y="86" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">亮度反映電流</text>
+            </g>
+
+            <!-- 串聯安培計（底部） -->
+            <g transform="translate(280, 157)">
+              <circle cx="35" cy="28" r="26" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+              <text x="35" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">安培計 A</text>
+              <text id="m2AmpSvg" x="35" y="42" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">0.10A</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="meter-grid">
+          <div class="meter-card">
+            <div class="meter-label">電壓 Voltage (V)</div>
+            <div id="m2ValV" class="meter-val c-volt">3.0 V</div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-label">電阻 Resistance (R)</div>
+            <div id="m2ValR" class="meter-val c-ohm">30 Ω</div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-label">電流 Current (I)</div>
+            <div id="m2ValI" class="meter-val c-amp">0.10 A (100 mA)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>調整參數，觀察變化！</span>
+          <span class="badge badge-amber">推拉滑桿試試看</span>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>🔋 電壓 V（電池數量：每顆 1.5V）</span>
+            <span id="m2SliderVLabel" style="color:#b45309;">2 顆電池 = 3.0 V</span>
+          </div>
+          <input id="m2SliderV" type="range" min="1" max="4" step="1" value="2" oninput="updateMod2()">
+          <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">電壓越高（推力越大）→ 電流越強！</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>🚧 電阻 R（阻礙電流的程度）</span>
+            <span id="m2SliderRLabel" style="color:#c2410c;">30 Ω</span>
+          </div>
+          <input id="m2SliderR" type="range" min="10" max="100" step="10" value="30" oninput="updateMod2()">
+          <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">電阻越大（水管越窄）→ 電流越小！</div>
+        </div>
+
+        <!-- 歐姆定律記憶金字塔 -->
+        <div class="detail-box" style="margin-top:14px;">
+          <h3>🔺 歐姆定律「蓋住秒算」記憶金字塔</h3>
+          <p style="margin:0 0 8px; font-size:0.86rem; color:var(--text-muted);">點擊金字塔中你想求的符號（V、I 或 R），立刻看公式！</p>
+          <div class="pyramid-wrap">
+            <svg viewBox="0 0 260 155" style="width:230px; cursor:pointer;">
+              <!-- 上半 V -->
+              <polygon id="pyrV" points="130,8 70,82 190,82" fill="#fef08a" stroke="#ca8a04" stroke-width="3" onclick="selectOhm('V')"/>
+              <text x="130" y="64" text-anchor="middle" fill="#854d0e" font-size="28" font-weight="900" pointer-events="none">V</text>
+              <!-- 左下 I -->
+              <polygon id="pyrI" points="70,82 15,148 130,148 130,82" fill="#bae6fd" stroke="#0284c7" stroke-width="3" onclick="selectOhm('I')"/>
+              <text x="82" y="127" text-anchor="middle" fill="#0c4a6e" font-size="28" font-weight="900" pointer-events="none">I</text>
+              <!-- 右下 R -->
+              <polygon id="pyrR" points="130,82 130,148 245,148 190,82" fill="#fed7aa" stroke="#ea580c" stroke-width="3" onclick="selectOhm('R')"/>
+              <text x="178" y="127" text-anchor="middle" fill="#9a3412" font-size="28" font-weight="900" pointer-events="none">R</text>
+              <text x="130" y="123" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900" pointer-events="none">×</text>
+            </svg>
+            <div id="ohmFormulaBox" class="formula-display">
+              求電流： I = V ÷ R ＝ <span id="ohmCalcInline">3.0 ÷ 30 = 0.10 A</span>
+            </div>
+          </div>
+          <div style="margin-top:10px; font-size:0.86rem; color:var(--text-muted);">
+            <strong>口訣：</strong>「<strong>V 在上面最大牌</strong>（電壓＝伏特 V），下面兩個相乘起來（電流 I 安培 × 電阻 R 歐姆）！」
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 模組 3：串聯 vs 並聯 ===================== -->
+  <section id="mod3" class="module">
+    <div class="card">
+      <div class="card-title">
+        <span>串聯與並聯大比拚（試試看「拔掉／燒壞」任一顆燈泡！）</span>
+        <span class="badge badge-blue">電源均為 3.0V｜每顆燈泡 10Ω</span>
+      </div>
+
+      <div class="grid-equal">
+        <!-- 串聯實驗區 -->
+        <div class="detail-box" style="background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="margin:0;">🔗 串聯電路 (Series) — 只有一條路</h3>
+            <span id="serStatusBadge" class="badge badge-amber">兩燈微亮 (各分得 1.5V)</span>
+          </div>
+
+          <div class="stage-box">
+            <svg id="svgSeries" viewBox="0 0 480 260">
+              <!-- 導線 -->
+              <path d="M 70 110 L 70 50 L 410 50 L 410 210 L 70 210 L 70 155" fill="none" stroke="#1e293b" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M 70 110 L 70 50 L 160 50" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
+              <g id="serParticles"></g>
+
+              <!-- 3V 電池組 -->
+              <g transform="translate(46, 92)">
+                <rect x="14" y="0" width="20" height="8" rx="2" fill="url(#metalGrad)"/>
+                <rect x="4" y="8" width="40" height="24" rx="3" fill="url(#batGold)" stroke="#78350f"/>
+                <rect x="4" y="32" width="40" height="44" rx="3" fill="url(#batBlack)"/>
+                <text x="24" y="25" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="900">+</text>
+                <text x="24" y="54" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">3.0V</text>
+              </g>
+
+              <!-- 燈泡 A -->
+              <g class="clickable-comp" onclick="toggleBulb('ser', 'A')" transform="translate(150, 12)">
+                <circle id="serGlowA" cx="35" cy="36" r="42" fill="url(#bulbGlow)" opacity="0.45"/>
+                <g id="serBulbABody">
+                  <rect x="23" y="48" width="24" height="12" rx="2" fill="url(#metalGrad)" stroke="#475569"/>
+                  <circle id="serGlassA" cx="35" cy="33" r="18" fill="#fef9c3" stroke="#94a3b8" stroke-width="2"/>
+                  <path id="serFilA" d="M 30 48 L 30 35 L 35 28 L 40 35 L 40 48" fill="none" stroke="#ea580c" stroke-width="2.2"/>
+                </g>
+                <text id="serBrokenA" x="35" y="40" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="900" style="display:none;">❌ 已拆下</text>
+                <text x="35" y="76" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">燈泡 A</text>
+                <text id="serVoltA" x="35" y="92" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">1.5V / 0.15A</text>
+              </g>
+
+              <!-- 燈泡 B -->
+              <g class="clickable-comp" onclick="toggleBulb('ser', 'B')" transform="translate(290, 12)">
+                <circle id="serGlowB" cx="35" cy="36" r="42" fill="url(#bulbGlow)" opacity="0.45"/>
+                <g id="serBulbBBody">
+                  <rect x="23" y="48" width="24" height="12" rx="2" fill="url(#metalGrad)" stroke="#475569"/>
+                  <circle id="serGlassB" cx="35" cy="33" r="18" fill="#fef9c3" stroke="#94a3b8" stroke-width="2"/>
+                  <path id="serFilB" d="M 30 48 L 30 35 L 35 28 L 40 35 L 40 48" fill="none" stroke="#ea580c" stroke-width="2.2"/>
+                </g>
+                <text id="serBrokenB" x="35" y="40" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="900" style="display:none;">❌ 已拆下</text>
+                <text x="35" y="76" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">燈泡 B</text>
+                <text id="serVoltB" x="35" y="92" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">1.5V / 0.15A</text>
+              </g>
+
+              <!-- 總電流讀數 -->
+              <rect x="170" y="192" width="140" height="34" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text id="serTotalI" x="240" y="214" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">總電流 I = 0.15 A</text>
+            </svg>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnSerA" class="btn" onclick="toggleBulb('ser','A')">💡 拆下／燒壞 燈泡 A</button>
+            <button id="btnSerB" class="btn" onclick="toggleBulb('ser','B')">💡 拆下／燒壞 燈泡 B</button>
+          </div>
+          <div id="serNote" class="status-banner warn">
+            <strong>串聯特性：</strong>兩顆燈泡排成一列「平分電壓（各 1.5V）」，所以比較暗；而且只要<strong>壞掉一顆，整條路就斷掉，全部熄滅！</strong>
+          </div>
+        </div>
+
+        <!-- 並聯實驗區 -->
+        <div class="detail-box" style="background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="margin:0;">🔀 並聯電路 (Parallel) — 各自一條路</h3>
+            <span id="parStatusBadge" class="badge badge-green">兩燈超亮 (各得滿載 3.0V)</span>
+          </div>
+
+          <div class="stage-box">
+            <svg id="svgParallel" viewBox="0 0 480 260">
+              <!-- 主幹與兩條支路 -->
+              <path d="M 70 110 L 70 45 L 385 45" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M 70 155 L 70 215 L 385 215" fill="none" stroke="#1e293b" stroke-width="6" stroke-linejoin="round"/>
+              <!-- 支路 A -->
+              <line x1="225" y1="45" x2="225" y2="215" stroke="#475569" stroke-width="5"/>
+              <!-- 支路 B -->
+              <line x1="385" y1="45" x2="385" y2="215" stroke="#475569" stroke-width="5"/>
+
+              <g id="parParticlesMain"></g>
+              <g id="parParticlesA"></g>
+              <g id="parParticlesB"></g>
+
+              <!-- 3V 電池組 -->
+              <g transform="translate(46, 92)">
+                <rect x="14" y="0" width="20" height="8" rx="2" fill="url(#metalGrad)"/>
+                <rect x="4" y="8" width="40" height="24" rx="3" fill="url(#batGold)" stroke="#78350f"/>
+                <rect x="4" y="32" width="40" height="44" rx="3" fill="url(#batBlack)"/>
+                <text x="24" y="25" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="900">+</text>
+                <text x="24" y="54" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">3.0V</text>
+              </g>
+
+              <!-- 燈泡 A -->
+              <g class="clickable-comp" onclick="toggleBulb('par', 'A')" transform="translate(190, 92)">
+                <circle id="parGlowA" cx="35" cy="36" r="46" fill="url(#bulbGlow)" opacity="1"/>
+                <g id="parBulbABody">
+                  <rect x="23" y="48" width="24" height="12" rx="2" fill="url(#metalGrad)" stroke="#475569"/>
+                  <circle id="parGlassA" cx="35" cy="33" r="18" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                  <path id="parFilA" d="M 30 48 L 30 35 L 35 28 L 40 35 L 40 48" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+                </g>
+                <text id="parBrokenA" x="35" y="40" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="900" style="display:none;">❌ 已拆下</text>
+                <text x="35" y="78" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">燈泡 A</text>
+                <text id="parVoltA" x="35" y="93" text-anchor="middle" fill="#059669" font-size="11" font-weight="700">3.0V / 0.30A</text>
+              </g>
+
+              <!-- 燈泡 B -->
+              <g class="clickable-comp" onclick="toggleBulb('par', 'B')" transform="translate(350, 92)">
+                <circle id="parGlowB" cx="35" cy="36" r="46" fill="url(#bulbGlow)" opacity="1"/>
+                <g id="parBulbBBody">
+                  <rect x="23" y="48" width="24" height="12" rx="2" fill="url(#metalGrad)" stroke="#475569"/>
+                  <circle id="parGlassB" cx="35" cy="33" r="18" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                  <path id="parFilB" d="M 30 48 L 30 35 L 35 28 L 40 35 L 40 48" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+                </g>
+                <text id="parBrokenB" x="35" y="40" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="900" style="display:none;">❌ 已拆下</text>
+                <text x="35" y="78" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">燈泡 B</text>
+                <text id="parVoltB" x="35" y="93" text-anchor="middle" fill="#059669" font-size="11" font-weight="700">3.0V / 0.30A</text>
+              </g>
+
+              <!-- 總電流讀數 -->
+              <rect x="88" y="198" width="128" height="32" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text id="parTotalI" x="152" y="219" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">總電流 I = 0.60 A</text>
+            </svg>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnParA" class="btn" onclick="toggleBulb('par','A')">💡 拆下／燒壞 燈泡 A</button>
+            <button id="btnParB" class="btn" onclick="toggleBulb('par','B')">💡 拆下／燒壞 燈泡 B</button>
+          </div>
+          <div id="parNote" class="status-banner ok">
+            <strong>並聯特性：</strong>每顆燈泡各自連到電源，都拿到完整 3.0V（超亮！）。就算拆掉一顆，<strong>另一顆依然照常發亮</strong>，這就是家裡電器的接法！
+          </div>
+        </div>
+      </div>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">比較項目</th>
+            <th style="width:41%;">🔗 串聯電路 (Series)</th>
+            <th style="width:41%;">🔀 並聯電路 (Parallel)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>電流路徑</strong></td>
+            <td>只有 <strong>1 條路</strong>，各處電流大小相同 (<i>I</i><sub>總</sub> = <i>I</i><sub>1</sub> = <i>I</i><sub>2</sub>)</td>
+            <td>有<strong>多條分支</strong>，總電流＝各支路相加 (<i>I</i><sub>總</sub> = <i>I</i><sub>1</sub> + <i>I</i><sub>2</sub>)</td>
+          </tr>
+          <tr>
+            <td><strong>電壓分配</strong></td>
+            <td>各電器<strong>平分電壓</strong> (<i>V</i><sub>總</sub> = <i>V</i><sub>1</sub> + <i>V</i><sub>2</sub>)，燈泡越串越暗</td>
+            <td>各支路電壓<strong>完全相同</strong> (<i>V</i><sub>總</sub> = <i>V</i><sub>1</sub> = <i>V</i><sub>2</sub>)，一樣亮</td>
+          </tr>
+          <tr>
+            <td><strong>壞一顆會怎樣？</strong></td>
+            <td>全體停擺、<strong>全部熄滅</strong>（牽一髮動全身）</td>
+            <td>互不干擾、<strong>其他燈泡照常發亮</strong></td>
+          </tr>
+          <tr>
+            <td><strong>日常生活實例</strong></td>
+            <td>舊式聖誕節小燈串、保險絲與電器串聯、遙控器電池串聯增壓</td>
+            <td>家中所有插座與家電、教室電風扇與日光燈、汽車左右車頭燈</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== 模組 4：常見電子元件 ===================== -->
+  <section id="mod4" class="module">
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-comp="res" onclick="selectCompTab('res')">🎨 電阻器 (限流保護)</button>
+      <button class="sub-tab" data-comp="led" onclick="selectCompTab('led')">🌟 發光二極體 (LED)</button>
+      <button class="sub-tab" data-comp="diode" onclick="selectCompTab('diode')">🚧 整流二極體 (單行道)</button>
+      <button class="sub-tab" data-comp="cap" onclick="selectCompTab('cap')">⚡ 電容器 (微型儲電池)</button>
+      <button class="sub-tab" data-comp="sw" onclick="selectCompTab('sw')">🔘 開關家族 (搖頭/按鍵)</button>
+    </div>
+
+    <!-- 4-1 電阻器 -->
+    <div id="comp-res" class="comp-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>電阻限流實驗：沒有電阻，LED 會發生什麼事？</span>
+            <span id="cResBadge" class="badge badge-green">安全發亮 (13.6 mA)</span>
+          </div>
+          <div class="stage-box">
+            <svg viewBox="0 0 600 250">
+              <path d="M 75 110 L 75 55 L 520 55 L 520 195 L 75 195 L 75 145" fill="none" stroke="#1e293b" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M 75 110 L 75 55 L 220 55" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
+              <g id="cResParticles"></g>
+
+              <!-- 5V 電源 -->
+              <g transform="translate(45, 92)">
+                <rect x="4" y="0" width="52" height="62" rx="8" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/>
+                <text x="30" y="26" text-anchor="middle" fill="#facc15" font-size="15" font-weight="900">5.0V</text>
+                <text x="30" y="48" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">USB電源</text>
+              </g>
+
+              <!-- 擬真色環電阻 -->
+              <g transform="translate(215, 28)">
+                <line x1="0" y1="27" x2="170" y2="27" stroke="#94a3b8" stroke-width="5"/>
+                <rect id="cResBody" x="32" y="9" width="106" height="36" rx="14" fill="#e7cfa0" stroke="#92400e" stroke-width="2"/>
+                <rect id="cResB1" x="50" y="10" width="11" height="34" fill="#dc2626"/>
+                <rect id="cResB2" x="70" y="10" width="11" height="34" fill="#dc2626"/>
+                <rect id="cResB3" x="90" y="10" width="11" height="34" fill="#92400e"/>
+                <rect id="cResB4" x="116" y="10" width="8" height="34" fill="#eab308"/>
+                <text id="cResOhmsTxt" x="85" y="64" text-anchor="middle" fill="#9a3412" font-size="14" font-weight="800">220 Ω（紅-紅-棕-金）</text>
+              </g>
+
+              <!-- LED 指示燈 -->
+              <g transform="translate(475, 86)">
+                <circle id="cResLedGlow" cx="45" cy="36" r="44" fill="#ef4444" opacity="0.45"/>
+                <!-- LED 外殼 -->
+                <path id="cResLedDome" d="M 27 52 L 27 30 A 18 18 0 0 1 63 30 L 63 52 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                <rect x="23" y="50" width="44" height="8" rx="2" fill="#dc2626"/>
+                <!-- 燒毀裂痕與煙霧 -->
+                <g id="cResBurnFx" style="display:none;">
+                  <polyline points="35,20 45,35 38,44 50,52" fill="none" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="30" cy="8" r="10" fill="#64748b" opacity="0.7"/>
+                  <circle cx="54" cy="4" r="12" fill="#94a3b8" opacity="0.65"/>
+                  <text x="45" y="-12" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="900">💥 電流過大燒毀！</text>
+                </g>
+                <text x="45" y="76" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">紅色 LED</text>
+              </g>
+            </svg>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="setCompRes(0)">⚠️ 0 Ω（不接電阻）</button>
+            <button class="btn" onclick="setCompRes(100)">100 Ω（超亮）</button>
+            <button class="btn btn-primary" onclick="setCompRes(220)">220 Ω（最安全標準）</button>
+            <button class="btn" onclick="setCompRes(470)">470 Ω（中等亮度）</button>
+            <button class="btn" onclick="setCompRes(1000)">1000 Ω（微亮）</button>
+          </div>
+          <div id="cResBanner" class="status-banner ok">
+            目前電阻 <strong>220 Ω</strong>，電流約 <strong>13.6 mA</strong>，剛好在 LED 最健康的工作範圍（10~20 mA）內！
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>電阻器 (Resistor) 重點筆記</span></div>
+          <div class="detail-box">
+            <h3>🚧 它是電路裡的「減速丘／交通警察」</h3>
+            <div class="analogy-tag">生活比喻：水管裡的調節閥，防止水流太猛把脆弱元件沖壞</div>
+            <p style="font-size:0.92rem;"><strong>主要功用：</strong>限制電流大小（保護 LED、晶片不被燒毀）、分配電壓。</p>
+            <p style="font-size:0.92rem;"><strong>沒有正負極之分：</strong>正接反接都可以正常運作！</p>
+            <p style="font-size:0.92rem;"><strong>怎麼看阻值？</strong>電阻身上的彩色條紋稱為「色碼」，前兩環是數字、第三環是補幾個 0、最後一環金色代表誤差 ±5%。</p>
+            <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid var(--border); font-size:0.84rem;">
+              <strong>色碼快速記憶：</strong>黑0 棕1 紅2 橙3 黃4 綠5 藍6 紫7 灰8 白9<br/>
+              例：<strong>紅(2) 紅(2) 棕(×10)</strong> ＝ <strong>220 Ω</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-2 發光二極體 LED -->
+    <div id="comp-led" class="comp-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>發光二極體 (LED) 正反接實測</span>
+            <span id="cLedBadge" class="badge badge-green">順向偏壓・發亮！</span>
+          </div>
+          <div class="stage-box">
+            <svg viewBox="0 0 600 260">
+              <path d="M 85 110 L 85 55 L 500 55 L 500 205 L 85 205 L 85 150" fill="none" stroke="#1e293b" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M 85 110 L 85 55 L 250 55" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
+              <g id="cLedParticles"></g>
+
+              <!-- 電源 -->
+              <g transform="translate(55, 92)">
+                <rect x="4" y="0" width="52" height="62" rx="8" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/>
+                <text x="30" y="25" text-anchor="middle" fill="#facc15" font-size="14" font-weight="900">+ 3.5V</text>
+                <text x="30" y="48" text-anchor="middle" fill="#94a3b8" font-size="14" font-weight="900">−</text>
+              </g>
+
+              <!-- 保護電阻 -->
+              <g transform="translate(150, 41)">
+                <rect x="0" y="0" width="76" height="28" rx="9" fill="#e7cfa0" stroke="#92400e" stroke-width="1.8"/>
+                <rect x="14" y="1" width="8" height="26" fill="#dc2626"/>
+                <rect x="28" y="1" width="8" height="26" fill="#dc2626"/>
+                <rect x="42" y="1" width="8" height="26" fill="#92400e"/>
+                <text x="38" y="44" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">220Ω 保護</text>
+              </g>
+
+              <!-- 放大擬真 LED（含長短腳標示） -->
+              <g id="cLedUnit" transform="translate(310, 22)">
+                <circle id="cLedGlow" cx="60" cy="40" r="55" fill="#22c55e" opacity="0.45"/>
+                <!-- 外殼與底部平邊 -->
+                <path id="cLedDome" d="M 35 66 L 35 34 A 25 25 0 0 1 85 34 L 85 66 Z" fill="#22c55e" fill-opacity="0.88" stroke="#166534" stroke-width="2.5"/>
+                <rect x="30" y="64" width="60" height="10" rx="3" fill="#16a34a"/>
+                <!-- 內部電極結構（左小柱正、右大杯負） -->
+                <g id="cLedInner">
+                  <rect x="47" y="40" width="5" height="24" fill="#e2e8f0"/>
+                  <polygon points="64,38 75,38 75,64 68,64 68,48 64,44" fill="#cbd5e1"/>
+                </g>
+                <!-- 左腳與右腳（隨正反接翻轉標示） -->
+                <line id="cLedPinL" x1="48" y1="74" x2="48" y2="112" stroke="#64748b" stroke-width="5"/>
+                <line id="cLedPinR" x1="72" y1="74" x2="72" y2="100" stroke="#64748b" stroke-width="5"/>
+                <text id="cLedLblL" x="30" y="106" fill="#dc2626" font-size="13" font-weight="900">長腳(+)</text>
+                <text id="cLedLblR" x="80" y="106" fill="#1e293b" font-size="13" font-weight="900">短腳(−)</text>
+
+                <!-- 課本符號 -->
+                <g class="symbol-overlay" transform="translate(104, 15)">
+                  <rect x="0" y="0" width="66" height="58" rx="8" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+                  <polygon points="16,20 16,42 36,31" fill="#0f172a"/>
+                  <line x1="36" y1="20" x2="36" y2="42" stroke="#0f172a" stroke-width="3"/>
+                  <line x1="32" y1="14" x2="44" y2="6" stroke="#ea580c" stroke-width="2"/>
+                  <line x1="40" y1="20" x2="52" y2="12" stroke="#ea580c" stroke-width="2"/>
+                  <text x="33" y="54" text-anchor="middle" fill="#0369a1" font-size="9" font-weight="700">LED符號</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="btn-row">
+            <button id="btnLedFlip" class="btn btn-primary" onclick="flipLed()">🔄 反接 LED（旋轉 180°）</button>
+            <button class="btn" onclick="setLedColor('#ef4444','#991b1b')">🔴 紅光</button>
+            <button class="btn" onclick="setLedColor('#22c55e','#166534')">🟢 綠光</button>
+            <button class="btn" onclick="setLedColor('#3b82f6','#1e40af')">🔵 藍光</button>
+            <button class="btn" onclick="setLedColor('#eab308','#a16207')">🟡 黃光</button>
+          </div>
+          <div id="cLedBanner" class="status-banner ok">
+            <strong>順向接通：</strong>長腳（正極 +）接電源正極，短腳（負極 −）接電源負極 → 電流順利通過並發光！
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>發光二極體 (LED) 重點筆記</span></div>
+          <div class="detail-box">
+            <h3>🌟 省電又長壽的「單向發光小精靈」</h3>
+            <div class="analogy-tag">生活比喻：只准往同一個方向刷卡進入的「發光驗票閘門」</div>
+            <ul style="padding-left:18px; font-size:0.92rem;">
+              <li><strong>有正負極之分（單向導電性）：</strong>接反了完全不會亮！</li>
+              <li><strong>認腳口訣：</strong><strong>「長正短負」</strong>（較長的針腳接正極 +，較短的接負極 −；外殼底部有平切面的一側也是負極）。</li>
+              <li><strong>超省電不發燙：</strong>傳統鎢絲燈泡 90% 能量變成熱，LED 幾乎直接轉成光，廣泛用於手機螢幕、紅綠燈與家用燈具。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-3 整流二極體 -->
+    <div id="comp-diode" class="comp-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>整流二極體 (1N4007)：把交流電變直流電的單行道！</span>
+            <span id="cDiodeBadge" class="badge badge-green">直流順向・導通</span>
+          </div>
+          <div class="stage-box">
+            <svg viewBox="0 0 600 265">
+              <!-- 電路示意 -->
+              <path d="M 75 110 L 75 55 L 525 55 L 525 145 L 75 145 L 75 130" fill="none" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/>
+              <g id="cDiodeParticles"></g>
+
+              <!-- 電源標示 -->
+              <g transform="translate(45, 76)">
+                <circle cx="30" cy="30" r="26" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                <text id="cDiodeSrcTxt" x="30" y="35" text-anchor="middle" fill="#facc15" font-size="14" font-weight="900">DC 直流</text>
+              </g>
+
+              <!-- 擬真 1N4007 整流二極體 -->
+              <g id="cDiodeBody" transform="translate(235, 32)">
+                <line x1="0" y1="23" x2="130" y2="23" stroke="#94a3b8" stroke-width="5"/>
+                <rect x="25" y="7" width="80" height="32" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <!-- 銀色負極色環 -->
+                <rect id="cDiodeRing" x="86" y="8" width="12" height="30" fill="#e2e8f0"/>
+                <text x="58" y="27" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">1N4007</text>
+                <text id="cDiodeDirHint" x="65" y="55" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="800">銀環在右 → 只准電流向右通過</text>
+              </g>
+
+              <!-- 燈泡負載 -->
+              <g transform="translate(495, 75)">
+                <circle id="cDiodeBulbGlow" cx="30" cy="24" r="30" fill="url(#bulbGlow)" opacity="0.8"/>
+                <circle id="cDiodeBulbGlass" cx="30" cy="24" r="15" fill="#fef08a" stroke="#64748b" stroke-width="2"/>
+                <text x="30" y="53" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">負載</text>
+              </g>
+
+              <!-- 動態波形示波器 -->
+              <g transform="translate(30, 165)">
+                <rect x="0" y="0" width="255" height="86" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                <line x1="10" y1="48" x2="245" y2="48" stroke="#334155" stroke-dasharray="4 4"/>
+                <text x="12" y="18" fill="#94a3b8" font-size="11" font-weight="700">輸入電源波形</text>
+                <path id="waveIn" d="" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+
+                <rect x="285" y="0" width="255" height="86" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                <line x1="295" y1="48" x2="530" y2="48" stroke="#334155" stroke-dasharray="4 4"/>
+                <text x="297" y="18" fill="#94a3b8" font-size="11" font-weight="700">經過二極體後的輸出波形</text>
+                <path id="waveOut" d="" fill="none" stroke="#4ade80" stroke-width="2.8"/>
+              </g>
+            </svg>
+          </div>
+          <div class="btn-row">
+            <button id="btnDiodeDCFwd" class="btn btn-success active" onclick="setDiodeMode('dc-fwd')">➡️ 直流順接（通）</button>
+            <button id="btnDiodeDCRev" class="btn btn-danger" onclick="setDiodeMode('dc-rev')">⛔ 直流反接（擋住）</button>
+            <button id="btnDiodeAC" class="btn" onclick="setDiodeMode('ac')">〰️ 模擬交流電 (AC) 整流</button>
+          </div>
+          <div id="cDiodeBanner" class="status-banner ok">
+            <strong>單向導通：</strong>電流方向順著二極體箭頭（流向銀色色環端），順利過關！
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>整流二極體 (Rectifier Diode) 重點筆記</span></div>
+          <div class="detail-box">
+            <h3>🚧 電路裡的「單向止逆閥」</h3>
+            <div class="analogy-tag">生活比喻：水管裡的單向止逆閥，或高鐵出站單向閘門</div>
+            <ul style="padding-left:18px; font-size:0.92rem;">
+              <li><strong>外觀特徵：</strong>黑色圓柱體，<strong>印有銀白色色環的那一端是負極 (−)</strong>，只允許電流從黑端流向銀環端。</li>
+              <li><strong>什麼是「整流」？</strong>牆壁插座是來回變換方向的<strong>交流電 (AC)</strong>，但手機充電需要固定方向的<strong>直流電 (DC)</strong>。二極體把反方向的電流「切掉擋住」，就是變壓器充電頭的核心原理！</li>
+              <li><strong>保護防呆：</strong>裝在電池盒旁，就算電池不小心裝反也能擋住電流，保護主機板不燒毀。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-4 電容器 -->
+    <div id="comp-cap" class="comp-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>電容器 (Capacitor) 充放電實測台</span>
+            <span id="cCapBadge" class="badge badge-blue">目前電量：0% (0.0V)</span>
+          </div>
+          <div class="stage-box">
+            <svg viewBox="0 0 600 250">
+              <!-- 左側充電迴路（電池到電容） -->
+              <path d="M 85 110 L 85 55 L 220 55" fill="none" stroke="#dc2626" stroke-width="5"/>
+              <path d="M 85 150 L 85 205 L 510 205 L 510 155" fill="none" stroke="#1e293b" stroke-width="5"/>
+              <!-- 右側放電迴路（電容到 LED） -->
+              <path d="M 380 55 L 510 55 L 510 95" fill="none" stroke="#0284c7" stroke-width="5"/>
+              <!-- 中央電容立柱 -->
+              <line x1="300" y1="55" x2="300" y2="205" stroke="#475569" stroke-width="5"/>
+
+              <!-- 切換開關位置 -->
+              <circle cx="220" cy="55" r="7" fill="#ef4444"/>
+              <circle cx="300" cy="55" r="7" fill="#0f172a"/>
+              <circle cx="380" cy="55" r="7" fill="#0284c7"/>
+              <line id="capSwitchLine" x1="300" y1="55" x2="300" y2="20" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+
+              <!-- 6V 電池 -->
+              <g transform="translate(55, 92)">
+                <rect x="4" y="0" width="52" height="62" rx="8" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/>
+                <text x="30" y="26" text-anchor="middle" fill="#facc15" font-size="14" font-weight="900">6.0V</text>
+                <text x="30" y="48" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">充電電源</text>
+              </g>
+
+              <!-- 擬真藍黑電解電容 -->
+              <g transform="translate(262, 82)">
+                <rect x="0" y="6" width="76" height="86" rx="10" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/>
+                <!-- 頂部鋁殼 -->
+                <ellipse cx="38" cy="8" rx="36" ry="7" fill="#cbd5e1" stroke="#64748b"/>
+                <!-- 負極白條紋 -->
+                <rect x="56" y="10" width="16" height="80" fill="#e2e8f0" opacity="0.9"/>
+                <text x="64" y="34" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="900">−</text>
+                <text x="64" y="64" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="900">−</text>
+                <text x="28" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">1000µF</text>
+                <text id="cCapVoltSvg" x="28" y="68" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="900">0.0V</text>
+                <!-- 課本符號 -->
+                <g class="symbol-overlay" transform="translate(-85, 16)">
+                  <rect x="0" y="0" width="72" height="54" rx="8" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+                  <line x1="12" y1="27" x2="31" y2="27" stroke="#0f172a" stroke-width="2.5"/>
+                  <line x1="31" y1="14" x2="31" y2="40" stroke="#0f172a" stroke-width="3"/>
+                  <line x1="41" y1="14" x2="41" y2="40" stroke="#0f172a" stroke-width="3"/>
+                  <line x1="41" y1="27" x2="60" y2="27" stroke="#0f172a" stroke-width="2.5"/>
+                  <text x="36" y="50" text-anchor="middle" fill="#0369a1" font-size="9" font-weight="700">電容符號</text>
+                </g>
+              </g>
+
+              <!-- 放電 LED -->
+              <g transform="translate(465, 86)">
+                <circle id="cCapLedGlow" cx="45" cy="36" r="44" fill="#38bdf8" opacity="0"/>
+                <path id="cCapLedDome" d="M 27 54 L 27 32 A 18 18 0 0 1 63 32 L 63 54 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+                <rect x="23" y="52" width="44" height="8" rx="2" fill="#475569"/>
+                <text x="45" y="78" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">放電 LED</text>
+              </g>
+            </svg>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700;">
+              <span>⚡ 電容器內部儲存電量（像小蓄水池的水位）</span>
+              <span id="capPctText">0%</span>
+            </div>
+            <div class="cap-bar-bg"><div id="capBarFill" class="cap-bar-fill"></div></div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnCapCharge" class="btn btn-success" onclick="setCapMode('charge')">🔋 1. 撥向左邊：幫電容充電</button>
+            <button id="btnCapHold" class="btn active" onclick="setCapMode('hold')">⏸️ 2. 撥到中間：斷開保存電量</button>
+            <button id="btnCapDischarge" class="btn btn-primary" onclick="setCapMode('discharge')">💡 3. 撥向右邊：對 LED 放電</button>
+          </div>
+          <div id="cCapBanner" class="status-banner">
+            請先按「<strong>1. 幫電容充電</strong>」把電存滿，再切換到「<strong>3. 對 LED 放電</strong>」，觀察 LED 由亮慢慢熄滅的神奇過程！
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>電容器 (Capacitor) 重點筆記</span></div>
+          <div class="detail-box">
+            <h3>⚡ 瞬間充放電的「微型閃電水庫」</h3>
+            <div class="analogy-tag">生活比喻：裝在管路旁的「備用小水桶」，水多時存起來、沒水時倒出來救急</div>
+            <ul style="padding-left:18px; font-size:0.92rem;">
+              <li><strong>跟電池有什麼不同？</strong>電池靠化學反應、容量大但充電慢；電容靠靜電場直接存電，<strong>充電與放電都在幾秒內瞬間完成</strong>！</li>
+              <li><strong>生活常見應用：</strong>
+                <br>• <strong>相機閃光燈：</strong>先把電存進大電容，按下快門瞬間放出超強閃光。
+                <br>• <strong>電器拔插頭後指示燈還會亮兩秒：</strong>就是電容裡剩下的電！
+                <br>• <strong>濾波穩壓：</strong>讓電腦與手機主機板的供電像平靜湖面一樣穩定。
+              </li>
+              <li><strong>小提醒：</strong>圓柱狀的「電解電容」有分正負極（有白色長條減號那側是負極）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-5 開關家族 -->
+    <div id="comp-sw" class="comp-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-title">
+            <span>1. 搖頭／切換開關 (Toggle Switch)</span>
+            <span id="swToggleBadge" class="badge badge-amber">已關閉</span>
+          </div>
+          <div class="stage-box" style="padding:18px; text-align:center;">
+            <svg viewBox="0 0 320 140" style="max-width:300px; margin:0 auto;">
+              <circle id="swToggleGlow" cx="240" cy="70" r="44" fill="url(#bulbGlow)" opacity="0"/>
+              <line x1="30" y1="70" x2="90" y2="70" stroke="#1e293b" stroke-width="5"/>
+              <line x1="150" y1="70" x2="215" y2="70" stroke="#1e293b" stroke-width="5"/>
+              <rect x="85" y="45" width="70" height="50" rx="8" fill="#334155"/>
+              <rect id="swToggleKnob" x="93" y="53" width="28" height="34" rx="5" fill="#e2e8f0" style="transition: all 0.18s ease;"/>
+              <circle id="swToggleBulb" cx="240" cy="70" r="24" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+              <text x="120" y="116" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">按一次鎖定狀態</text>
+            </svg>
+            <div style="margin-top:10px;">
+              <button id="btnSwToggle" class="btn btn-primary" onclick="toggleSw1()">🔘 點一下切換 開 / 關</button>
+            </div>
+          </div>
+          <p style="font-size:0.9rem; margin-top:12px;"><strong>特色：</strong>按下去就會「卡住鎖定」，手放開依然保持通電，直到再按一次才關閉。<br/><strong>日常例子：</strong>教室電燈開關、延長線總開關、電風扇檔位鍵。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>2. 瞬動按鍵開關 (Push Button)</span>
+            <span id="swPushBadge" class="badge badge-amber">未按壓</span>
+          </div>
+          <div class="stage-box" style="padding:18px; text-align:center;">
+            <svg viewBox="0 0 320 140" style="max-width:300px; margin:0 auto;">
+              <circle id="swPushGlow" cx="240" cy="70" r="44" fill="#38bdf8" opacity="0"/>
+              <line x1="30" y1="70" x2="90" y2="70" stroke="#1e293b" stroke-width="5"/>
+              <line x1="150" y1="70" x2="215" y2="70" stroke="#1e293b" stroke-width="5"/>
+              <rect x="90" y="60" width="60" height="28" rx="6" fill="#475569"/>
+              <rect id="swPushCap" x="102" y="34" width="36" height="28" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2" style="transition: all 0.08s ease;"/>
+              <circle id="swPushBulb" cx="240" cy="70" r="24" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+              <text id="swPushText" x="240" y="75" text-anchor="middle" fill="#64748b" font-size="14" font-weight="900">🔔</text>
+              <text x="120" y="116" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">按住通電・放開彈回</text>
+            </svg>
+            <div style="margin-top:10px;">
+              <button id="btnSwPush" class="btn btn-danger"
+                onmousedown="setSwPush(true)" onmouseup="setSwPush(false)" onmouseleave="setSwPush(false)"
+                ontouchstart="event.preventDefault(); setSwPush(true)" ontouchend="setSwPush(false)">
+                👇 按住不放（試試門鈴效果）
+              </button>
+            </div>
+          </div>
+          <p style="font-size:0.9rem; margin-top:12px;"><strong>特色：</strong>內部有彈簧，<strong>手按住才通路、一放開立刻彈回變斷路</strong>。<br/><strong>日常例子：</strong>門口電鈴、電腦鍵盤、滑鼠微動開關、汽車喇叭。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 模組 5：國三生活小挑戰 ===================== -->
+  <section id="mod5" class="module">
+    <div class="card quiz-box">
+      <div class="card-title">
+        <span>🏆 國三理化電路生活小挑戰（共 6 題）</span>
+        <span id="quizScoreBadge" class="badge badge-blue">目前得分：0 / 6</span>
+      </div>
+
+      <div class="quiz-progress">
+        <div id="quizProgressBar" class="quiz-progress-bar"></div>
+      </div>
+
+      <div id="quizBody">
+        <div id="quizQText" class="quiz-q"></div>
+        <div id="quizOpts" class="quiz-opts"></div>
+        <div id="quizExplain" class="quiz-explain"></div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button id="btnQuizNext" class="btn btn-primary" style="display:none;" onclick="nextQuiz()">下一題 ➡️</button>
+        </div>
+      </div>
+
+      <div id="quizResult" style="display:none; text-align:center; padding:20px 10px;">
+        <div id="quizMedal" style="font-size:3.5rem;">🏆</div>
+        <h2 id="quizRankTitle" style="margin:8px 0; color:var(--primary-dark);"></h2>
+        <p id="quizSummaryText" style="color:var(--text-muted); font-size:1rem;"></p>
+        <button class="btn btn-primary" onclick="restartQuiz()">🔄 重新挑戰一次</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  日常生活基本電路互動模擬器｜專為國中理化電學與生活科技教學設計｜純 HTML 單檔製作，無須網路即可離線執行
+</footer>
+
+<script>
+/* =========================================================
+   全域狀態與共用工具
+========================================================= */
+let flowMode = 'conventional'; // 'conventional' (+ -> -) 或 'electron' (- -> +)
+let showSymbols = false;
+
+const btnFlowMode = document.getElementById('btnFlowMode');
+const btnSymbolMode = document.getElementById('btnSymbolMode');
+
+btnFlowMode.addEventListener('click', () => {
+  flowMode = flowMode === 'conventional' ? 'electron' : 'conventional';
+  const dot = document.getElementById('flowDot');
+  const txt = document.getElementById('flowText');
+  if (flowMode === 'conventional') {
+    dot.style.background = '#facc15';
+    txt.textContent = '目前顯示：傳統電流 (+ → −)';
+    btnFlowMode.classList.remove('active');
+  } else {
+    dot.style.background = '#38bdf8';
+    txt.textContent = '目前顯示：真實電子流 (− → +)';
+    btnFlowMode.classList.add('active');
+  }
+});
+
+btnSymbolMode.addEventListener('click', () => {
+  showSymbols = !showSymbols;
+  document.body.classList.toggle('show-symbols', showSymbols);
+  btnSymbolMode.textContent = showSymbols ? '📐 課本電路符號對照：開' : '📐 課本電路符號對照：關';
+  btnSymbolMode.classList.toggle('active', showSymbols);
+});
+
+// 主分頁切換
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// 粒子沿折線移動計算工具
+function samplePolyline(pts, t) {
+  // t in [0, 1)
+  let totalLen = 0;
+  const segs = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const dx = pts[i+1][0] - pts[i][0];
+    const dy = pts[i+1][1] - pts[i][1];
+    const len = Math.hypot(dx, dy);
+    segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len });
+    totalLen += len;
+  }
+  let target = ((t % 1) + 1) % 1 * totalLen;
+  for (const s of segs) {
+    if (target <= s.len || s === segs[segs.length - 1]) {
+      const ratio = s.len === 0 ? 0 : target / s.len;
+      return [s.x1 + s.dx * ratio, s.y1 + s.dy * ratio];
+    }
+    target -= s.len;
+  }
+  return pts[0];
+}
+
+function renderParticles(groupId, pts, phase, count, color, radius = 4.5, reverse = false) {
+  const g = document.getElementById(groupId);
+  if (!g) return;
+  if (count <= 0) {
+    g.innerHTML = '';
+    return;
+  }
+  const ns = 'http://www.w3.org/2000/svg';
+  while (g.childNodes.length < count) {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('stroke', '#0f172a');
+    c.setAttribute('stroke-width', '1');
+    g.appendChild(c);
+  }
+  while (g.childNodes.length > count) {
+    g.removeChild(g.lastChild);
+  }
+  for (let i = 0; i < count; i++) {
+    let t = (i / count + phase) % 1;
+    if (reverse) t = 1 - t;
+    const [x, y] = samplePolyline(pts, t);
+    const c = g.childNodes[i];
+    c.setAttribute('cx', x.toFixed(1));
+    c.setAttribute('cy', y.toFixed(1));
+    c.setAttribute('r', radius);
+    c.setAttribute('fill', color);
+  }
+}
+
+/* =========================================================
+   模組 1：基本電路與通路斷路
+========================================================= */
+let m1Mode = 'closed'; // 'closed' | 'open' | 'broken' | 'short'
+
+const m1CompData = {
+  battery: {
+    title: '🔋 電源（乾電池 / 插座）',
+    analogy: '生活比喻：人體的心臟、高樓的抽水馬達',
+    desc: '提供「電壓（推力）」把電能送進電路中，推動電荷不斷流動。電池有正極 (+) 與負極 (−)，常見 3 號 (AA) 鹼性電池電壓為 1.5V。',
+    symbol: '一長一短平行線（長線代表正極 +，短粗線代表負極 −）'
+  },
+  wire: {
+    title: '〰️ 導線（電線）',
+    analogy: '生活比喻：輸送血液的血管、四通八達的高速公路',
+    desc: '內部是導電性極佳的「銅線」，讓電流順暢通行；外部包覆塑膠絕緣皮，防止人摸到觸電，也避免電線互碰造成短路。',
+    symbol: '筆直的實線（轉彎通常畫成直角）'
+  },
+  bulb: {
+    title: '💡 電器／負載（燈泡、馬達、手機）',
+    analogy: '生活比喻：消耗能量把事情做完的「工作站」',
+    desc: '將「電能」轉換成我們需要的能量！例如燈泡把電能變光能、電風扇變動能、吹風機變熱能與風力。',
+    symbol: '圓圈裡面打一個叉 (⊗) 或半圓燈絲'
+  },
+  switch: {
+    title: '🔘 開關（閘刀、按鈕）',
+    analogy: '生活比喻：控制車流能不能通過的「平交道柵欄／水龍頭」',
+    desc: '用來控制電路要成為「通路」還是「斷路」。接通時開關合上讓電流通過；打開時中間產生空氣斷層，電流立刻停止。',
+    symbol: '兩個端點中間有一根可以掀開的斜線'
+  }
+};
+
+function selectM1Comp(key) {
+  document.querySelectorAll('.comp-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.m1 === key);
+  });
+  const d = m1CompData[key];
+  document.getElementById('m1DetailBox').innerHTML = `
+    <h3>${d.title}</h3>
+    <div class="analogy-tag">${d.analogy}</div>
+    <p style="margin:6px 0; font-size:0.92rem;">${d.desc}</p>
+    <p style="margin:6px 0 0; font-size:0.86rem; color:#0369a1;"><strong>📐 課本符號特徵：</strong>${d.symbol}</p>
+  `;
+}
+
+function toggleM1Switch() {
+  if (m1Mode === 'closed') setM1Mode('open');
+  else setM1Mode('closed');
+  selectM1Comp('switch');
+}
+
+function setM1Mode(mode) {
+  m1Mode = mode;
+  ['btnM1Closed','btnM1Open','btnM1Broken','btnM1Short'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  const mapBtn = { closed:'btnM1Closed', open:'btnM1Open', broken:'btnM1Broken', short:'btnM1Short' };
+  document.getElementById(mapBtn[mode]).classList.add('active');
+
+  const arm = document.getElementById('m1SwitchArm');
+  const glow = document.getElementById('m1BulbGlow');
+  const glass = document.getElementById('m1BulbGlass');
+  const fil = document.getElementById('m1Filament');
+  const bridge = document.getElementById('m1WireBridge');
+  const breakIcon = document.getElementById('m1BreakIcon');
+  const shortWire = document.getElementById('m1ShortWire');
+  const heatGlow = document.getElementById('m1HeatGlow');
+  const smoke = document.getElementById('m1Smoke');
+  const badge = document.getElementById('m1StateBadge');
+  const banner = document.getElementById('m1StatusBanner');
+
+  // Reset visuals
+  bridge.style.display = 'block';
+  breakIcon.style.display = 'none';
+  shortWire.style.display = 'none';
+  heatGlow.setAttribute('opacity', '0');
+  smoke.style.display = 'none';
+
+  if (mode === 'closed') {
+    arm.style.transform = 'rotate(0deg)';
+    glow.setAttribute('opacity', '1');
+    glass.setAttribute('fill', '#fef08a');
+    fil.setAttribute('stroke', '#ea580c');
+    badge.className = 'badge badge-green';
+    badge.textContent = '通路・發亮中';
+    banner.className = 'status-banner ok';
+    banner.innerHTML = '<strong>通路 (Closed Circuit)：</strong>開關接通，形成完整封閉迴路！電流順暢流過燈泡做功發光再回到電源，燈泡正常發亮。';
+  } else if (mode === 'open') {
+    arm.style.transform = 'rotate(-36deg)';
+    glow.setAttribute('opacity', '0');
+    glass.setAttribute('fill', '#e2e8f0');
+    fil.setAttribute('stroke', '#64748b');
+    badge.className = 'badge badge-amber';
+    badge.textContent = '斷路・開關打開';
+    banner.className = 'status-banner warn';
+    banner.innerHTML = '<strong>斷路 (Open Circuit)：</strong>開關掀開，空氣是絕緣體阻斷了路線，整個迴路沒有電流流動，燈泡熄滅。';
+  } else if (mode === 'broken') {
+    arm.style.transform = 'rotate(0deg)';
+    bridge.style.display = 'none';
+    breakIcon.style.display = 'block';
+    glow.setAttribute('opacity', '0');
+    glass.setAttribute('fill', '#e2e8f0');
+    fil.setAttribute('stroke', '#64748b');
+    badge.className = 'badge badge-amber';
+    badge.textContent = '斷路・導線斷裂';
+    banner.className = 'status-banner warn';
+    banner.innerHTML = '<strong>導線斷裂造成的斷路：</strong>即使開關是閉合的，只要電路中<strong>任何一個地方斷開</strong>，電流就完全無法通過！';
+  } else if (mode === 'short') {
+    arm.style.transform = 'rotate(0deg)';
+    shortWire.style.display = 'block';
+    heatGlow.setAttribute('opacity', '0.45');
+    smoke.style.display = 'block';
+    glow.setAttribute('opacity', '0');
+    glass.setAttribute('fill', '#e2e8f0');
+    fil.setAttribute('stroke', '#64748b');
+    badge.className = 'badge badge-red';
+    badge.textContent = '⚠️ 危險短路！';
+    banner.className = 'status-banner danger';
+    banner.innerHTML = '<strong>危險短路 (Short Circuit)：</strong>電流很「偷懶」，全部改走沒有電阻的橘色捷徑直接回到電池！燈泡反而<strong>不亮</strong>，而且超大電流會讓電池與電線迅速發燙甚至起火！';
+  }
+}
+
+/* =========================================================
+   模組 2：電壓・電流・電阻（水流比喻 + 歐姆定律）
+========================================================= */
+let m2V = 3.0;
+let m2R = 30;
+let m2I = 0.10;
+let selectedOhmTarget = 'I';
+
+const resistorDigitColor = [
+  '#0f172a', // 0 黑
+  '#92400e', // 1 棕
+  '#dc2626', // 2 紅
+  '#ea580c', // 3 橙
+  '#eab308', // 4 黃
+  '#16a34a', // 5 綠
+  '#2563eb', // 6 藍
+  '#7e22ce', // 7 紫
+  '#64748b', // 8 灰
+  '#f8fafc'  // 9 白
+];
+
+function updateMod2() {
+  const nBat = parseInt(document.getElementById('m2SliderV').value, 10);
+  m2V = nBat * 1.5;
+  m2R = parseInt(document.getElementById('m2SliderR').value, 10);
+  m2I = m2V / m2R;
+
+  document.getElementById('m2SliderVLabel').textContent = `${nBat} 顆電池 = ${m2V.toFixed(1)} V`;
+  document.getElementById('m2SliderRLabel').textContent = `${m2R} Ω`;
+  document.getElementById('m2ValV').textContent = `${m2V.toFixed(1)} V`;
+  document.getElementById('m2ValR').textContent = `${m2R} Ω`;
+  document.getElementById('m2ValI').textContent = `${m2I.toFixed(2)} A (${Math.round(m2I*1000)} mA)`;
+  document.getElementById('m2AmpSvg').textContent = `${m2I.toFixed(2)}A`;
+  document.getElementById('m2ResText').textContent = `電阻 R = ${m2R} Ω`;
+
+  // 更新水塔高度
+  const h = 24 + (nBat / 4) * 76;
+  const y = 138 - h;
+  document.getElementById('waterLevelRect').setAttribute('y', y);
+  document.getElementById('waterLevelRect').setAttribute('height', h);
+  document.getElementById('waterVoltLabel').setAttribute('y', Math.max(48, y - 4));
+  document.getElementById('waterVoltLabel').textContent = `水壓 ${m2V.toFixed(1)}V`;
+
+  // 更新水管電阻狹窄程度（10Ω 最寬，100Ω 最窄）
+  const pinch = 3 + ((m2R - 10) / 90) * 11;
+  document.getElementById('pipePinchTop').setAttribute('height', pinch);
+  document.getElementById('pipePinchBot').setAttribute('y', 136 - pinch);
+  document.getElementById('pipePinchBot').setAttribute('height', pinch);
+
+  // 更新色環電阻顏色 (10 ~ 100Ω)
+  let d1, d2, mult;
+  if (m2R === 100) { d1 = 1; d2 = 0; mult = 1; }
+  else { d1 = Math.floor(m2R / 10); d2 = 0; mult = 0; }
+  document.getElementById('m2Band1').setAttribute('fill', resistorDigitColor[d1]);
+  document.getElementById('m2Band2').setAttribute('fill', resistorDigitColor[d2]);
+  document.getElementById('m2Band3').setAttribute('fill', resistorDigitColor[mult]);
+
+  // 繪製 1~4 顆串聯電池
+  const bg = document.getElementById('m2BatteryGroup');
+  let html = '';
+  const batH = 22;
+  const totalH = nBat * batH;
+  const startY = 45 - totalH / 2;
+  for (let i = 0; i < nBat; i++) {
+    const by = startY + i * batH;
+    html += `
+      <rect x="20" y="${by - 4}" width="14" height="4" fill="#94a3b8"/>
+      <rect x="8" y="${by}" width="38" height="8" rx="2" fill="url(#batGold)" stroke="#78350f"/>
+      <rect x="8" y="${by + 8}" width="38" height="12" rx="2" fill="url(#batBlack)"/>
+    `;
+  }
+  html += `<text x="27" y="${startY + totalH + 16}" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="800">${m2V.toFixed(1)}V</text>`;
+  bg.innerHTML = html;
+
+  // 燈泡亮度依電流縮放（最大 6V / 10Ω = 0.6A）
+  const norm = Math.min(1, m2I / 0.35);
+  document.getElementById('m2BulbGlow').setAttribute('opacity', (0.12 + norm * 0.88).toFixed(2));
+  document.getElementById('m2BulbGlass').setAttribute('fill', norm > 0.3 ? '#fef08a' : '#fef9c3');
+
+  selectOhm(selectedOhmTarget);
+}
+
+function selectOhm(target) {
+  selectedOhmTarget = target;
+  document.getElementById('pyrV').setAttribute('opacity', target === 'V' ? '1' : '0.45');
+  document.getElementById('pyrI').setAttribute('opacity', target === 'I' ? '1' : '0.45');
+  document.getElementById('pyrR').setAttribute('opacity', target === 'R' ? '1' : '0.45');
+
+  const box = document.getElementById('ohmFormulaBox');
+  if (target === 'V') {
+    box.innerHTML = `求電壓： V = I × R ＝ ${m2I.toFixed(2)} × ${m2R} = ${m2V.toFixed(1)} V`;
+  } else if (target === 'I') {
+    box.innerHTML = `求電流： I = V ÷ R ＝ ${m2V.toFixed(1)} ÷ ${m2R} = ${m2I.toFixed(2)} A`;
+  } else {
+    box.innerHTML = `求電阻： R = V ÷ I ＝ ${m2V.toFixed(1)} ÷ ${m2I.toFixed(2)} = ${m2R} Ω`;
+  }
+}
+
+/* =========================================================
+   模組 3：串聯 vs 並聯
+========================================================= */
+const bulbs = {
+  ser: { A: true, B: true },
+  par: { A: true, B: true }
+};
+
+function toggleBulb(type, id) {
+  bulbs[type][id] = !bulbs[type][id];
+  updateMod3();
+}
+
+function updateMod3() {
+  // 串聯
+  const sA = bulbs.ser.A, sB = bulbs.ser.B;
+  const sOn = sA && sB;
+  document.getElementById('serBulbABody').style.display = sA ? 'block' : 'none';
+  document.getElementById('serBrokenA').style.display = sA ? 'none' : 'block';
+  document.getElementById('serBulbBBody').style.display = sB ? 'block' : 'none';
+  document.getElementById('serBrokenB').style.display = sB ? 'none' : 'block';
+  document.getElementById('serGlowA').setAttribute('opacity', sOn ? '0.45' : '0');
+  document.getElementById('serGlowB').setAttribute('opacity', sOn ? '0.45' : '0');
+  document.getElementById('serGlassA').setAttribute('fill', sOn ? '#fef9c3' : '#e2e8f0');
+  document.getElementById('serGlassB').setAttribute('fill', sOn ? '#fef9c3' : '#e2e8f0');
+  document.getElementById('serVoltA').textContent = sOn ? '1.5V / 0.15A' : '0V / 0A';
+  document.getElementById('serVoltB').textContent = sOn ? '1.5V / 0.15A' : '0V / 0A';
+  document.getElementById('serTotalI').textContent = sOn ? '總電流 I = 0.15 A' : '總電流 I = 0.00 A';
+
+  document.getElementById('btnSerA').textContent = sA ? '💡 拆下／燒壞 燈泡 A' : '🔧 裝回 燈泡 A';
+  document.getElementById('btnSerB').textContent = sB ? '💡 拆下／燒壞 燈泡 B' : '🔧 裝回 燈泡 B';
+  document.getElementById('btnSerA').classList.toggle('btn-danger', !sA);
+  document.getElementById('btnSerB').classList.toggle('btn-danger', !sB);
+
+  const sBadge = document.getElementById('serStatusBadge');
+  const sNote = document.getElementById('serNote');
+  if (sOn) {
+    sBadge.className = 'badge badge-amber';
+    sBadge.textContent = '兩燈微亮 (各分得 1.5V)';
+    sNote.className = 'status-banner warn';
+    sNote.innerHTML = '<strong>串聯通路：</strong>兩顆燈泡平分 3.0V 電壓（各得 1.5V），電流較小所以較暗。點按鈕拆掉一顆試試！';
+  } else {
+    sBadge.className = 'badge badge-red';
+    sBadge.textContent = '斷路！全部熄滅';
+    sNote.className = 'status-banner danger';
+    sNote.innerHTML = '<strong>串聯大缺點：</strong>因為只有一條路，只要<strong>壞掉或拔掉一顆燈泡，整條電路斷開，連另一顆好燈泡也跟著滅掉！</strong>';
+  }
+
+  // 並聯
+  const pA = bulbs.par.A, pB = bulbs.par.B;
+  const pI = (pA ? 0.30 : 0) + (pB ? 0.30 : 0);
+  document.getElementById('parBulbABody').style.display = pA ? 'block' : 'none';
+  document.getElementById('parBrokenA').style.display = pA ? 'none' : 'block';
+  document.getElementById('parBulbBBody').style.display = pB ? 'block' : 'none';
+  document.getElementById('parBrokenB').style.display = pB ? 'none' : 'block';
+  document.getElementById('parGlowA').setAttribute('opacity', pA ? '1' : '0');
+  document.getElementById('parGlowB').setAttribute('opacity', pB ? '1' : '0');
+  document.getElementById('parVoltA').textContent = pA ? '3.0V / 0.30A' : '斷路 0A';
+  document.getElementById('parVoltB').textContent = pB ? '3.0V / 0.30A' : '斷路 0A';
+  document.getElementById('parTotalI').textContent = `總電流 I = ${pI.toFixed(2)} A`;
+
+  document.getElementById('btnParA').textContent = pA ? '💡 拆下／燒壞 燈泡 A' : '🔧 裝回 燈泡 A';
+  document.getElementById('btnParB').textContent = pB ? '💡 拆下／燒壞 燈泡 B' : '🔧 裝回 燈泡 B';
+  document.getElementById('btnParA').classList.toggle('btn-danger', !pA);
+  document.getElementById('btnParB').classList.toggle('btn-danger', !pB);
+
+  const pBadge = document.getElementById('parStatusBadge');
+  const pNote = document.getElementById('parNote');
+  if (pA && pB) {
+    pBadge.className = 'badge badge-green';
+    pBadge.textContent = '兩燈超亮 (各得滿載 3.0V)';
+    pNote.className = 'status-banner ok';
+    pNote.innerHTML = '<strong>並聯通路：</strong>兩顆燈泡都直接拿到 3.0V 滿載電壓（非常亮！），總電流為兩支路相加 0.60A。';
+  } else if (pA || pB) {
+    pBadge.className = 'badge badge-green';
+    pBadge.textContent = '另一顆依然照常發亮！';
+    pNote.className = 'status-banner ok';
+    pNote.innerHTML = '<strong>並聯最大優點：</strong>拆掉一顆燈泡後，另一條支路完全不受影響、<strong>亮度一模一樣</strong>！這就是家裡房間關燈不會害客廳斷電的原因！';
+  } else {
+    pBadge.className = 'badge badge-amber';
+    pBadge.textContent = '兩支路皆斷開';
+    pNote.className = 'status-banner warn';
+    pNote.innerHTML = '兩顆燈泡都拆下來了，總電流降為 0A。';
+  }
+}
+
+/* =========================================================
+   模組 4：常見電子元件
+========================================================= */
+function selectCompTab(key) {
+  document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.comp === key));
+  document.querySelectorAll('.comp-panel').forEach(p => p.classList.toggle('active', p.id === 'comp-' + key));
+}
+
+// 4-1 電阻限流
+let compResVal = 220;
+const resPresets = {
+  0:    { b1:'#0f172a', b2:'#0f172a', b3:'#0f172a', txt:'0 Ω（沒有電阻！）' },
+  100:  { b1:'#92400e', b2:'#0f172a', b3:'#92400e', txt:'100 Ω（棕-黑-棕-金）' },
+  220:  { b1:'#dc2626', b2:'#dc2626', b3:'#92400e', txt:'220 Ω（紅-紅-棕-金）' },
+  470:  { b1:'#eab308', b2:'#7e22ce', b3:'#92400e', txt:'470 Ω（黃-紫-棕-金）' },
+  1000: { b1:'#92400e', b2:'#0f172a', b3:'#dc2626', txt:'1000 Ω / 1kΩ（棕-黑-紅-金）' }
+};
+
+function setCompRes(val) {
+  compResVal = val;
+  const p = resPresets[val];
+  document.getElementById('cResB1').setAttribute('fill', p.b1);
+  document.getElementById('cResB2').setAttribute('fill', p.b2);
+  document.getElementById('cResB3').setAttribute('fill', p.b3);
+  document.getElementById('cResOhmsTxt').textContent = p.txt;
+
+  const glow = document.getElementById('cResLedGlow');
+  const dome = document.getElementById('cResLedDome');
+  const burn = document.getElementById('cResBurnFx');
+  const badge = document.getElementById('cResBadge');
+  const banner = document.getElementById('cResBanner');
+
+  if (val === 0) {
+    glow.setAttribute('opacity', '0');
+    dome.setAttribute('fill', '#475569');
+    burn.style.display = 'block';
+    badge.className = 'badge badge-red';
+    badge.textContent = '💥 過載燒毀！';
+    banner.className = 'status-banner danger';
+    banner.innerHTML = '<strong>沒有限流電阻：</strong>5V 直接灌進 LED，瞬間電流超過數百毫安培，LED 馬上「啪」一聲燒毀冒煙！請改選 220 Ω 換一顆新 LED。';
+  } else {
+    burn.style.display = 'none';
+    dome.setAttribute('fill', '#ef4444');
+    const ma = ((5.0 - 2.0) / val) * 1000;
+    const bright = Math.min(1, ma / 25);
+    glow.setAttribute('opacity', (0.15 + bright * 0.75).toFixed(2));
+    if (val === 100) {
+      badge.className = 'badge badge-amber';
+      badge.textContent = `偏亮警告 (${ma.toFixed(1)} mA)`;
+      banner.className = 'status-banner warn';
+      banner.innerHTML = `目前電阻 <strong>100 Ω</strong>，電流達 <strong>${ma.toFixed(1)} mA</strong>，雖然很亮但已超過一般 LED 建議上限 (20 mA)，長期點亮會縮短壽命！`;
+    } else {
+      badge.className = 'badge badge-green';
+      badge.textContent = `安全發亮 (${ma.toFixed(1)} mA)`;
+      banner.className = 'status-banner ok';
+      banner.innerHTML = `目前電阻 <strong>${val} Ω</strong>，電流為 <strong>${ma.toFixed(1)} mA</strong>。電阻值越大、電流越小、LED 就越柔和微暗！`;
+    }
+  }
+}
+
+// 4-2 LED 正反接
+let ledForward = true;
+let ledColor = '#22c55e';
+let ledStroke = '#166534';
+
+function flipLed() {
+  ledForward = !ledForward;
+  updateCompLed();
+}
+
+function setLedColor(c, s) {
+  ledColor = c;
+  ledStroke = s;
+  updateCompLed();
+}
+
+function updateCompLed() {
+  const glow = document.getElementById('cLedGlow');
+  const dome = document.getElementById('cLedDome');
+  const pinL = document.getElementById('cLedPinL');
+  const pinR = document.getElementById('cLedPinR');
+  const lblL = document.getElementById('cLedLblL');
+  const lblR = document.getElementById('cLedLblR');
+  const badge = document.getElementById('cLedBadge');
+  const banner = document.getElementById('cLedBanner');
+
+  glow.setAttribute('fill', ledColor);
+  dome.setAttribute('stroke', ledStroke);
+
+  if (ledForward) {
+    dome.setAttribute('fill', ledColor);
+    glow.setAttribute('opacity', '0.55');
+    pinL.setAttribute('y2', '114');
+    pinR.setAttribute('y2', '98');
+    lblL.textContent = '長腳(+)'; lblL.setAttribute('fill', '#dc2626');
+    lblR.textContent = '短腳(−)'; lblR.setAttribute('fill', '#1e293b');
+    badge.className = 'badge badge-green';
+    badge.textContent = '順向偏壓・發亮！';
+    banner.className = 'status-banner ok';
+    banner.innerHTML = '<strong>順向接通：</strong>長腳（正極 +）接電源正極，短腳（負極 −）接負極 → LED 順利導通發亮！';
+  } else {
+    dome.setAttribute('fill', '#cbd5e1');
+    glow.setAttribute('opacity', '0');
+    pinL.setAttribute('y2', '98');
+    pinR.setAttribute('y2', '114');
+    lblL.textContent = '短腳(−)'; lblL.setAttribute('fill', '#1e293b');
+    lblR.textContent = '長腳(+)'; lblR.setAttribute('fill', '#dc2626');
+    badge.className = 'badge badge-red';
+    badge.textContent = '逆向偏壓・不亮！';
+    banner.className = 'status-banner danger';
+    banner.innerHTML = '<strong>接反了（逆向偏壓）：</strong>短腳接到正極、長腳接到負極。因為 LED 具有<strong>單向導電性</strong>，電流完全被擋住，不會發亮！';
+  }
+}
+
+// 4-3 整流二極體
+let diodeMode = 'dc-fwd'; // 'dc-fwd' | 'dc-rev' | 'ac'
+
+function setDiodeMode(mode) {
+  diodeMode = mode;
+  ['btnDiodeDCFwd','btnDiodeDCRev','btnDiodeAC'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const map = { 'dc-fwd':'btnDiodeDCFwd', 'dc-rev':'btnDiodeDCRev', 'ac':'btnDiodeAC' };
+  document.getElementById(map[mode]).classList.add('active');
+
+  const ring = document.getElementById('cDiodeRing');
+  const hint = document.getElementById('cDiodeDirHint');
+  const src = document.getElementById('cDiodeSrcTxt');
+  const badge = document.getElementById('cDiodeBadge');
+  const banner = document.getElementById('cDiodeBanner');
+
+  if (mode === 'dc-fwd') {
+    ring.setAttribute('x', '86');
+    hint.textContent = '銀環在右 → 順向放行！';
+    src.textContent = 'DC 直流';
+    badge.className = 'badge badge-green';
+    badge.textContent = '直流順向・導通';
+    banner.className = 'status-banner ok';
+    banner.innerHTML = '<strong>直流順接：</strong>電流從黑端流向銀環端，大門敞開，直流電穩定通過！';
+  } else if (mode === 'dc-rev') {
+    ring.setAttribute('x', '32');
+    hint.textContent = '銀環在左 ⛔ 逆向擋住！';
+    src.textContent = 'DC 直流';
+    badge.className = 'badge badge-red';
+    badge.textContent = '直流逆向・截止';
+    banner.className = 'status-banner danger';
+    banner.innerHTML = '<strong>直流反接：</strong>把二極體轉向後，銀色色環面對正極，電流像撞到單向門一樣被完全擋住，輸出為 0！';
+  } else {
+    ring.setAttribute('x', '86');
+    hint.textContent = '只放行正半波 → 半波整流！';
+    src.textContent = 'AC 交流';
+    badge.className = 'badge badge-blue';
+    badge.textContent = '交流電 → 半波直流';
+    banner.className = 'status-banner';
+    banner.innerHTML = '<strong>交流電整流：</strong>觀察下方示波器！原本上下來回震盪的交流電（藍線），經過二極體後，<strong>往反方向的下半波全部被切掉</strong>，變成單一方向的脈動直流電（綠線）！';
+  }
+}
+
+// 4-4 電容器充放電
+let capMode = 'hold'; // 'charge' | 'hold' | 'discharge'
+let capVoltage = 0.0; // 0 ~ 6.0V
+
+function setCapMode(mode) {
+  capMode = mode;
+  ['btnCapCharge','btnCapHold','btnCapDischarge'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const map = { charge:'btnCapCharge', hold:'btnCapHold', discharge:'btnCapDischarge' };
+  document.getElementById(map[mode]).classList.add('active');
+
+  const sw = document.getElementById('capSwitchLine');
+  const banner = document.getElementById('cCapBanner');
+  if (mode === 'charge') {
+    sw.setAttribute('x2', '220'); sw.setAttribute('y2', '55');
+    banner.className = 'status-banner ok';
+    banner.innerHTML = '<strong>充電中：</strong>電池正在快速把電荷灌進電容器裡！幾秒鐘就充飽到 6.0V。';
+  } else if (mode === 'hold') {
+    sw.setAttribute('x2', '300'); sw.setAttribute('y2', '20');
+    banner.className = 'status-banner';
+    banner.innerHTML = `<strong>斷開保存中：</strong>就算拔掉電池，電容器裡依然乖乖鎖住 <strong>${capVoltage.toFixed(1)} V</strong> 的電量！`;
+  } else {
+    sw.setAttribute('x2', '380'); sw.setAttribute('y2', '55');
+    banner.className = 'status-banner warn';
+    banner.innerHTML = '<strong>放電中：</strong>完全沒有接電池喔！是電容器把剛剛存起來的電放給 LED，所以會<strong>先亮起來再慢慢變暗熄滅</strong>！';
+  }
+}
+
+// 4-5 開關家族
+let swToggleState = false;
+function toggleSw1() {
+  swToggleState = !swToggleState;
+  document.getElementById('swToggleKnob').setAttribute('x', swToggleState ? '120' : '93');
+  document.getElementById('swToggleGlow').setAttribute('opacity', swToggleState ? '1' : '0');
+  document.getElementById('swToggleBulb').setAttribute('fill', swToggleState ? '#fef08a' : '#e2e8f0');
+  const b = document.getElementById('swToggleBadge');
+  b.className = swToggleState ? 'badge badge-green' : 'badge badge-amber';
+  b.textContent = swToggleState ? '通電發亮中（已鎖定）' : '已關閉';
+}
+
+function setSwPush(pressed) {
+  document.getElementById('swPushCap').setAttribute('y', pressed ? '46' : '34');
+  document.getElementById('swPushGlow').setAttribute('opacity', pressed ? '0.65' : '0');
+  document.getElementById('swPushBulb').setAttribute('fill', pressed ? '#bae6fd' : '#e2e8f0');
+  const b = document.getElementById('swPushBadge');
+  b.className = pressed ? 'badge badge-green' : 'badge badge-amber';
+  b.textContent = pressed ? '🔔 叮咚！按住通電中' : '未按壓（已彈回斷路）';
+}
+
+/* =========================================================
+   模組 5：國三生活理化小挑戰
+========================================================= */
+const quizData = [
+  {
+    q: '1. 家裡房間的電燈突然燒壞不亮了，但同一個房間裡的電風扇依然正常運轉。請問電燈和電風扇之間是什麼接法？',
+    opts: ['串聯（只有一條路）', '並聯（各自獨立的支路）', '短路（沒有經過電器）', '斷路（開關沒開）'],
+    ans: 1,
+    exp: '家中所有的電器與插座都是「並聯」設計！每條支路各自接在 110V 電源上，互不干擾，壞掉一個其他電器照常使用。'
+  },
+  {
+    q: '2. 根據歐姆定律，如果把一個 30 Ω 的電阻接在 6.0 V 的電池組上，流過電阻的電流是多少？',
+    opts: ['180 A', '5.0 A', '0.2 A（200 mA）', '0.05 A（50 mA）'],
+    ans: 2,
+    exp: '用記憶金字塔遮住 I：I = V ÷ R = 6.0 ÷ 30 = 0.2 A（也就是 200 毫安培 mA）。'
+  },
+  {
+    q: '3. 實驗課時，小明不小心把一條銅線直接跨接在乾電池的正極與負極之間（沒有經過燈泡），會發生什麼事？',
+    opts: ['燈泡變得超級亮', '沒有任何電流通過，很安全', '發生短路！電池與電線迅速發燙，非常危險', '電池會自動充滿電'],
+    ans: 2,
+    exp: '這就是「短路」！因為銅線電阻幾乎為零，根據 I = V/R 電流會瞬間暴衝，產生大量熱能，可能造成燙傷或火災。'
+  },
+  {
+    q: '4. 小華把一顆發光二極體 (LED) 接上電池與保護電阻後發現不亮，把 LED 的兩隻腳對調反接後就亮了！這代表 LED 具有什麼特性？',
+    opts: ['單向導電性（有正負極之分，長正短負）', '完全沒有電阻', '可以儲存大量電力', '只能用交流電發光'],
+    ans: 0,
+    exp: 'LED（發光二極體）具有單向導電性，必須「長腳接正極、短腳接負極」的順向偏壓才會發光！'
+  },
+  {
+    q: '5. 電視機或筆電充電器拔掉插頭後，上面的小指示燈有時還會亮個一兩秒才慢慢熄滅，這主要是哪個電子元件存了電？',
+    opts: ['電阻器', '電容器', '開關', '保險絲'],
+    ans: 1,
+    exp: '電容器就像微型蓄水池，能暫時儲存電荷；拔掉電源後，電容裡殘留的電能會慢慢釋放給指示燈直到放完。'
+  },
+  {
+    q: '6. 如果將兩顆相同的小燈泡改為「串聯」接在同一顆電池上，和「並聯」相比，串聯的燈泡會變得如何？',
+    opts: ['比較亮，因為兩顆合體力量大', '亮度完全一樣', '比較暗，因為兩顆要平分電池的電壓', '只有第一顆會亮，第二顆不亮'],
+    ans: 2,
+    exp: '串聯時總電阻變大、電流變小，且兩顆燈泡必須平分電源電壓，所以每顆燈泡分到的電功率大幅減少，明顯變暗！'
+  }
+];
+
+let quizIdx = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function renderQuiz() {
+  const item = quizData[quizIdx];
+  quizAnswered = false;
+  document.getElementById('quizProgressBar').style.width = `${(quizIdx / quizData.length) * 100}%`;
+  document.getElementById('quizQText').textContent = item.q;
+  const optsEl = document.getElementById('quizOpts');
+  optsEl.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  item.opts.forEach((txt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = `(${labels[i]}) ${txt}`;
+    btn.onclick = () => answerQuiz(i, btn);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('quizExplain').style.display = 'none';
+  document.getElementById('btnQuizNext').style.display = 'none';
+}
+
+function answerQuiz(choice, clickedBtn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const item = quizData[quizIdx];
+  const allBtns = document.querySelectorAll('.quiz-opt');
+  allBtns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.ans) b.classList.add('correct');
+  });
+  const expEl = document.getElementById('quizExplain');
+  if (choice === item.ans) {
+    quizScore++;
+    expEl.innerHTML = `<strong style="color:#059669;">✅ 答對了！</strong> ${item.exp}`;
+  } else {
+    clickedBtn.classList.add('wrong');
+    expEl.innerHTML = `<strong style="color:#dc2626;">❌ 差一點點！</strong> ${item.exp}`;
+  }
+  document.getElementById('quizScoreBadge').textContent = `目前得分：${quizScore} / ${quizData.length}`;
+  expEl.style.display = 'block';
+  const nextBtn = document.getElementById('btnQuizNext');
+  nextBtn.textContent = quizIdx === quizData.length - 1 ? '查看挑戰成績 🏆' : '下一題 ➡️';
+  nextBtn.style.display = 'inline-flex';
+}
+
+function nextQuiz() {
+  quizIdx++;
+  if (quizIdx >= quizData.length) {
+    document.getElementById('quizProgressBar').style.width = '100%';
+    document.getElementById('quizBody').style.display = 'none';
+    document.getElementById('quizResult').style.display = 'block';
+    let medal = '🥉', rank = '電路見習生', msg = '已經掌握基本概念了！可以回到前面幾個模擬台再動手玩玩看喔！';
+    if (quizScore === 6) {
+      medal = '🏆'; rank = '傳說級・理化電路大師！'; msg = '滿分過關！你對基本電路、歐姆定律、串並聯與電子元件已經融會貫通！';
+    } else if (quizScore >= 4) {
+      medal = '🥈'; rank = '優秀工程師！'; msg = '表現超棒！幾乎全懂了，再複習一下剛剛答錯的觀念就完美無缺！';
+    }
+    document.getElementById('quizMedal').textContent = medal;
+    document.getElementById('quizRankTitle').textContent = `${rank}（${quizScore} / 6 分）`;
+    document.getElementById('quizSummaryText').textContent = msg;
+  } else {
+    renderQuiz();
+  }
+}
+
+function restartQuiz() {
+  quizIdx = 0;
+  quizScore = 0;
+  document.getElementById('quizScoreBadge').textContent = '目前得分：0 / 6';
+  document.getElementById('quizBody').style.display = 'block';
+  document.getElementById('quizResult').style.display = 'none';
+  renderQuiz();
+}
+
+/* =========================================================
+   統一動畫迴圈 (requestAnimationFrame)
+========================================================= */
+let lastTime = performance.now();
+let phaseSlow = 0;
+let phaseFast = 0;
+let phaseM2 = 0;
+let wheelAngle = 0;
+let acPhase = 0;
+
+// 路徑定義（從電源正極出發，順時針回負極）
+const m1NormalPath = [[110,150],[110,75],[530,75],[530,305],[110,305],[110,245]];
+const m1ShortPath  = [[110,150],[110,130],[220,130],[220,305],[110,305],[110,245]];
+const waterPath    = [[132,119],[510,119]];
+const m2Path       = [[75,110],[75,45],[555,45],[555,185],[75,185],[75,135]];
+const serPath      = [[70,105],[70,50],[410,50],[410,210],[70,210],[70,160]];
+const parMainPath  = [[70,105],[70,45],[225,45]];
+const parBranchA   = [[225,45],[225,215],[70,215],[70,160]];
+const parBranchB   = [[225,45],[385,45],[385,215],[70,215],[70,160]];
+const cResPath     = [[75,105],[75,55],[520,55],[520,195],[75,195],[75,145]];
+const cLedPath     = [[85,105],[85,55],[500,55],[500,205],[85,205],[85,150]];
+const cDiodePath   = [[75,100],[75,55],[525,55],[525,145],[75,145],[75,125]];
+
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  const isElectron = flowMode === 'electron';
+  const pColor = isElectron ? '#38bdf8' : '#facc15';
+
+  phaseSlow = (phaseSlow + dt * 0.22) % 1;
+  phaseFast = (phaseFast + dt * 0.95) % 1;
+
+  // --- 模組 1 ---
+  if (m1Mode === 'closed') {
+    renderParticles('m1Particles', m1NormalPath, phaseSlow, 14, pColor, 5, isElectron);
+  } else if (m1Mode === 'short') {
+    renderParticles('m1Particles', m1ShortPath, phaseFast, 12, '#ef4444', 5.5, isElectron);
+  } else {
+    renderParticles('m1Particles', m1NormalPath, 0, 0, pColor);
+  }
+
+  // --- 模組 2 ---
+  const speedM2 = Math.max(0.05, m2I * 1.4);
+  phaseM2 = (phaseM2 + dt * speedM2) % 1;
+  renderParticles('waterParticles', waterPath, phaseM2, 9, '#0284c7', 5, false);
+  renderParticles('m2Particles', m2Path, phaseM2, 14, pColor, 4.8, isElectron);
+
+  wheelAngle = (wheelAngle + dt * speedM2 * 360) % 360;
+  const wheel = document.getElementById('waterWheel');
+  if (wheel) wheel.setAttribute('transform', `rotate(${wheelAngle.toFixed(1)})`);
+
+  // --- 模組 3 ---
+  if (bulbs.ser.A && bulbs.ser.B) {
+    renderParticles('serParticles', serPath, (phaseSlow * 0.7) % 1, 10, pColor, 4.2, isElectron);
+  } else {
+    renderParticles('serParticles', serPath, 0, 0, pColor);
+  }
+
+  const pCountMain = (bulbs.par.A ? 1 : 0) + (bulbs.par.B ? 1 : 0);
+  if (pCountMain > 0) {
+    const mainSpd = pCountMain === 2 ? (phaseSlow * 2.2) % 1 : (phaseSlow * 1.2) % 1;
+    renderParticles('parParticlesMain', parMainPath, mainSpd, pCountMain === 2 ? 6 : 4, pColor, 4.8, isElectron);
+  } else {
+    renderParticles('parParticlesMain', parMainPath, 0, 0, pColor);
+  }
+  renderParticles('parParticlesA', parBranchA, (phaseSlow * 1.2) % 1, bulbs.par.A ? 8 : 0, pColor, 4.2, isElectron);
+  renderParticles('parParticlesB', parBranchB, (phaseSlow * 1.2) % 1, bulbs.par.B ? 10 : 0, pColor, 4.2, isElectron);
+
+  // --- 模組 4-1 電阻 ---
+  if (compResVal > 0) {
+    const rSpd = (3.0 / compResVal) * 28;
+    renderParticles('cResParticles', cResPath, (now / 1000 * Math.max(0.06, rSpd * 0.6)) % 1, 12, pColor, 4.5, isElectron);
+  } else {
+    renderParticles('cResParticles', cResPath, 0, 0, pColor);
+  }
+
+  // --- 模組 4-2 LED ---
+  renderParticles('cLedParticles', cLedPath, phaseSlow, ledForward ? 12 : 0, pColor, 4.5, isElectron);
+
+  // --- 模組 4-3 二極體與動態示波器 ---
+  acPhase = (acPhase + dt * 5.0) % (Math.PI * 2);
+  let dIn = '', dOut = '';
+  for (let x = 0; x <= 230; x += 4) {
+    const pxIn = 12 + x;
+    const pxOut = 297 + x;
+    let yIn = 48, yOut = 48;
+    if (diodeMode === 'dc-fwd') {
+      yIn = 26; yOut = 26;
+    } else if (diodeMode === 'dc-rev') {
+      yIn = 26; yOut = 48;
+    } else {
+      const s = Math.sin(x * 0.06 - acPhase);
+      yIn = 48 - s * 22;
+      yOut = s > 0 ? 48 - s * 22 : 48;
+    }
+    dIn += (x === 0 ? 'M ' : 'L ') + `${pxIn} ${yIn.toFixed(1)} `;
+    dOut += (x === 0 ? 'M ' : 'L ') + `${pxOut} ${yOut.toFixed(1)} `;
+  }
+  document.getElementById('waveIn').setAttribute('d', dIn);
+  document.getElementById('waveOut').setAttribute('d', dOut);
+
+  const diodeBulbGlow = document.getElementById('cDiodeBulbGlow');
+  if (diodeMode === 'dc-fwd') {
+    renderParticles('cDiodeParticles', cDiodePath, phaseSlow, 12, pColor, 4.2, isElectron);
+    diodeBulbGlow.setAttribute('opacity', '0.85');
+  } else if (diodeMode === 'dc-rev') {
+    renderParticles('cDiodeParticles', cDiodePath, 0, 0, pColor);
+    diodeBulbGlow.setAttribute('opacity', '0');
+  } else {
+    const sinNow = Math.sin(-acPhase);
+    if (sinNow > 0) {
+      renderParticles('cDiodeParticles', cDiodePath, phaseSlow, 10, '#4ade80', 4.2, isElectron);
+      diodeBulbGlow.setAttribute('opacity', (sinNow * 0.9).toFixed(2));
+    } else {
+      renderParticles('cDiodeParticles', cDiodePath, 0, 0, pColor);
+      diodeBulbGlow.setAttribute('opacity', '0.05');
+    }
+  }
+
+  // --- 模組 4-4 電容器充放電物理曲線 ---
+  if (capMode === 'charge') {
+    capVoltage += (6.0 - capVoltage) * dt * 1.9;
+    if (capVoltage > 5.98) capVoltage = 6.0;
+  } else if (capMode === 'discharge') {
+    capVoltage *= Math.exp(-dt * 0.9);
+    if (capVoltage < 0.05) capVoltage = 0.0;
+  }
+  const pct = Math.round((capVoltage / 6.0) * 100);
+  document.getElementById('capBarFill').style.width = pct + '%';
+  document.getElementById('capPctText').textContent = pct + '%';
+  document.getElementById('cCapVoltSvg').textContent = capVoltage.toFixed(1) + 'V';
+  document.getElementById('cCapBadge').textContent = `目前電量：${pct}% (${capVoltage.toFixed(1)}V)`;
+
+  const capLedGlow = document.getElementById('cCapLedGlow');
+  const capLedDome = document.getElementById('cCapLedDome');
+  if (capMode === 'discharge' && capVoltage > 0.6) {
+    const b = Math.min(1, (capVoltage - 0.6) / 5.4);
+    capLedGlow.setAttribute('opacity', (b * 0.95).toFixed(2));
+    capLedDome.setAttribute('fill', '#38bdf8');
+  } else {
+    capLedGlow.setAttribute('opacity', '0');
+    capLedDome.setAttribute('fill', '#94a3b8');
+  }
+
+  requestAnimationFrame(tick);
+}
+
+/* 初始化 */
+selectM1Comp('battery');
+setM1Mode('closed');
+updateMod2();
+updateMod3();
+setCompRes(220);
+updateCompLed();
+setDiodeMode('dc-fwd');
+setCapMode('hold');
+renderQuiz();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
